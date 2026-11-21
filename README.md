@@ -41,6 +41,7 @@ the Mandjet. P shows performance; F is full screen. "Capture review sheet" grabs
 | `docs/design.md` | The game design (premise, wormhole rules, fuel, systems, endgame, build order) |
 | `docs/roadmap.md` | The next project: travel between the sector and the moon |
 | `docs/architecture.md` | How `index.html` is organised, and lessons learned about the renderer |
+| `docs/prompts.md` | Starting prompts for Claude Code and for a new claude.ai chat |
 | `tools/check.py` | Syntax and data-block check (needs Node.js) |
 | `tools/bake_moon_texture.py`, `tools/bake_regolith.py` | Rebuild the moon textures from the raw downloads |
 | `tools/megakit_gltf_to_wt_models.py` | Convert MegaKit glTF pieces into the page's model format |
