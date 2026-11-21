@@ -3792,6 +3792,7 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
     deck: { r: 16, b: 0.75, snap: true, target: () => B.Vector3.TransformCoordinates(deckMid, spinner.getWorldMatrix()) },
   };
   let view = 'overview';
+  WT_DEBUG.freeView = () => { view = 'capture'; camera.autoRotationBehavior.idleRotationSpeed = 0; }; // as the review capture does: the camera stays where it's put
   const viewButtons = document.querySelectorAll('.views button');
   viewButtons.forEach(b => b.addEventListener('click', () => {
     if (fp.on) fp.exit();

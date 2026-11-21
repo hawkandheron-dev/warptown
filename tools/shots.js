@@ -13,6 +13,9 @@
 //   walk:<name>   a data-walk button (walk:deck, walk:moon, walk:cyl, ...)
 //   review:<n>    pose n (1-15) of the review sheet ("Capture review sheet" in the panel)
 //   giant, giantTele   aliases for review:9 (the giant beyond the station) and review:10 (telephoto)
+//   aim:<view>:giant   a view (or walk:<name>), then the camera turned to look straight at the giant's centre (or :moon, the sky moon)
+//
+// --page <file> loads another copy of the page (for example the last commit's, to compare against).
 //
 // The page's external files (Babylon.js from jsDelivr, Google Fonts) are fetched once with curl and cached in tools/.cache,
 // then served to Chromium from there, so runs are repeatable and work offline after the first.
@@ -22,14 +25,14 @@ const path = require('path'), fs = require('fs'), crypto = require('crypto'), { 
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
-const DEFAULT = ['overview', 'giant', 'giantTele', 'sector', 'moonbase', 'walk:deck', 'walk:moon'];
+const DEFAULT = ['overview', 'giant', 'giantTele', 'sector', 'moonbase', 'walk:deck', 'walk:moon', 'aim:overview:moon', 'aim:moonbase:giant'];
 const ALIAS = { giant: 'review:9', giantTele: 'review:10' };
 
-const args = process.argv.slice(2), opt = { size: '1280x720', settle: 3, out: 'shots', timeout: 600, shots: [] };
+const args = process.argv.slice(2), opt = { size: '1280x720', settle: 3, out: 'shots', timeout: 600, page: path.join(ROOT, 'index.html'), shots: [] };
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '--size') opt.size = args[++i]; else if (a === '--settle') opt.settle = +args[++i]; else if (a === '--out') opt.out = args[++i];
-  else if (a === '--timeout') opt.timeout = +args[++i]; else if (a === '--help' || a === '-h') { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 20).join('\n')); process.exit(0); }
+  else if (a === '--timeout') opt.timeout = +args[++i]; else if (a === '--page') opt.page = path.resolve(args[++i]); else if (a === '--help' || a === '-h') { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 20).join('\n')); process.exit(0); }
   else opt.shots.push(a);
 }
 if (!opt.shots.length) opt.shots = DEFAULT;
@@ -64,7 +67,7 @@ function cached(url) {
   });
 
   log(`loading index.html at ${opt.size}`);
-  await page.goto('file://' + path.join(ROOT, 'index.html'), { waitUntil: 'load', timeout: 180000 });
+  await page.goto('file://' + opt.page, { waitUntil: 'load', timeout: 180000 });
   report.gl = await page.evaluate(() => { try { const g = document.createElement('canvas').getContext('webgl2'), e = g && g.getExtension('WEBGL_debug_renderer_info'); return g ? (e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)) : 'no WebGL 2'; } catch (e) { return String(e); } });
   log('WebGL renderer:', report.gl);
 
@@ -95,7 +98,9 @@ function cached(url) {
 
   const frames = n => page.evaluate(n => new Promise(r => { let k = 0; const s = WT_DEBUG.scene, o = s.onAfterRenderObservable.add(() => { if (++k >= n) { s.onAfterRenderObservable.remove(o); r(); } }); }), n);
   for (const spec0 of opt.shots) {
-    const spec = ALIAS[spec0] || spec0, file = spec0.replace(/[^a-z0-9_-]+/gi, '_') + '.png', rec = { shot: spec0, file };
+    let spec = ALIAS[spec0] || spec0, aim = null;
+    if (spec.startsWith('aim:')) { const p = spec.split(':'); aim = p.pop(); spec = p.slice(1).join(':'); spec = ALIAS[spec] || spec; }
+    const file = spec0.replace(/[^a-z0-9_-]+/gi, '_') + '.png', rec = { shot: spec0, file };
     try {
       // Leave first person between shots
       await page.evaluate(() => { const b = document.getElementById('fp-leave'); if (b && b.offsetParent !== null) b.click(); });
@@ -108,7 +113,7 @@ function cached(url) {
         rec.name = await page.evaluate(n => { // the same posing the review-sheet capture uses
           const D = window.WT_DEBUG, SH = D.shots[n - 1], cam = D.camera, B = BABYLON; if (!SH) throw new Error('no review shot ' + n);
           document.querySelector('.views button[data-view="overview"]').click(); // world frame, no parent, auto-spin off below
-          cam.autoRotationBehavior.idleRotationSpeed = 0;
+          D.freeView();
           if (SH.eye) { cam.upVector = SH.up ? SH.up() : new B.Vector3(0, 1, 0); cam.target = SH.target(); cam.setPosition(SH.eye()); }
           else { cam.upVector = new B.Vector3(0, 1, 0); const [a, b, r, t] = SH.pose(); cam.target = t; cam.alpha = a; cam.beta = b; cam.radius = r; }
           cam.fov = SH.fov || 0.8; D.__pose = SH; return SH.name; }, n);
@@ -120,7 +125,13 @@ function cached(url) {
       }
       await frames(3);
       await page.waitForTimeout(opt.settle * 1000);
-      if (spec.startsWith('review:')) await page.evaluate(() => { const D = window.WT_DEBUG, SH = D.__pose, cam = D.camera; if (!SH.eye) { const [a, b, r, t] = SH.pose(); cam.target = t; cam.alpha = a; cam.beta = b; cam.radius = r; } }); // re-pose: following views drift
+      if (aim) { // turn the camera to face the body's centre, from where it stands (an orbit camera keeps its position, a walking one its place)
+        rec.aim = await page.evaluate(aim => { const D = window.WT_DEBUG, cam = D.scene.activeCamera, B = BABYLON, k = D.skyProbe(), o = aim === 'moon' ? k.moon : k.gg;
+          if (!o) throw new Error('no sky probe'); const dir = new B.Vector3(...o).normalize(), eye = (cam.globalPosition || cam.position).clone();
+          cam.fov = 1.2; if (cam.setTarget && cam instanceof B.ArcRotateCamera) { D.freeView(); cam.lowerBetaLimit = 0; cam.upperBetaLimit = Math.PI; cam.setTarget(eye.add(dir.scale(50))); cam.setPosition(eye); }
+          else if (cam.setTarget) cam.setTarget(eye.add(dir.scale(50))); return dir.asArray(); }, aim);
+        await frames(2);
+      }
       await frames(3); // the paint queue may have new work (the moon base builds on first visit); let a few frames through
       for (let k = 0; k < 120 && await page.evaluate(() => WT_DEBUG.paintLeft()) > 0; k++) { await page.evaluate(() => { const t = performance.now(); while (performance.now() - t < 1500 && WT_DEBUG.paintLeft() > 0) for (const f of WT_DEBUG.painters) f(); }); await page.waitForTimeout(300); }
       rec.sky = await page.evaluate(() => WT_DEBUG.skyProbe ? WT_DEBUG.skyProbe() : null);
