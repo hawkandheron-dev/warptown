@@ -3754,7 +3754,7 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
   let paused = false, skyReady = false;
   // Read-only hooks for the headless screenshot harness (tools/shots.js): is the sky finished, how much is still being painted, and
   // where the sky stage's bodies sit relative to the camera. Nothing in the game reads these.
-  const WT_DEBUG = window.WT_DEBUG = { skyReady: () => skyReady, paintLeft: () => 0, perf: PERF, scene, camera };
+  const WT_DEBUG = window.WT_DEBUG = { skyReady: () => skyReady, paintLeft: () => 0, perf: PERF, scene, camera, painters: [] }; // painters: the per-frame texture painters, which the harness can also run between frames (software WebGL draws ~1 frame a second)
   await perfMark('Setting up views');
   /* ---------- Views ---------- */
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -6045,13 +6045,14 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
     // If any overlay (storm, cirrus) fails, the giant still paints without it, and a small red note in the corner says why
     const overlayFail = e => { console.warn('Gas giant overlays unavailable', e); try { const d = document.createElement('div'); d.textContent = 'Gas giant overlay error: ' + ((e && e.message) || e); d.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;background:#400;color:#fdd;font:12px/1.4 monospace;padding:6px 8px;max-width:60vw;pointer-events:none'; document.body.appendChild(d); } catch (_) {} };
     const paintJobs = [];
-    scene.onBeforeRenderObservable.add(() => { if (!paintJobs.length) return; const J = paintJobs[0], t0 = performance.now();
+    const paintTick = () => { if (!paintJobs.length) return; const J = paintJobs[0], t0 = performance.now();
       try {
         while (J.row < J.H && performance.now() - t0 < 5) { const j = J.row, la = J.la1 - (j + 0.5) / J.H * (J.la1 - J.la0);
           for (let i = 0; i < J.W; i++) { const v = J.px(la, J.lo0 + (i + 0.5) / J.W * (J.lo1 - J.lo0)), o = (j * J.W + i) * 4; J.im.data[o] = v[0]; J.im.data[o + 1] = v[1]; J.im.data[o + 2] = v[2]; J.im.data[o + 3] = v[3]; }
           J.row++; }
         if (J.row >= J.H) { J.c.putImageData(J.im, 0, 0); J.t.update(); paintJobs.shift(); J.done(); }
-      } catch (e) { paintJobs.shift(); overlayFail(e); } });
+      } catch (e) { paintJobs.shift(); overlayFail(e); } };
+    scene.onBeforeRenderObservable.add(paintTick); WT_DEBUG.painters.push(paintTick);
     // Every overlay patch is a piece of sphere just above the cloud tops with the same physically based material as the giant,
     // so its colours take the star's light exactly as the clouds do: white is the same white, blue the same blue (no tan cast)
     const makePatch = (name, la0, la1, lo0, lo1, W, H, px, f, order, mk) => { const t = new B.DynamicTexture(name + 'Tex', { width: W, height: H }, scene, true); t.hasAlpha = true; t.anisotropicFilteringLevel = 8;
@@ -6229,14 +6230,15 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
     WT_DEBUG.paintLeft = () => paintJobs.length + (passes[pi] ? 1 : 0) + (window.WT_MOON_TEX && !moonReady ? 1 : 0);
     { const sum = m => { const c = m.getVerticesData(B.VertexBuffer.ColorKind); let a = 0; if (c) for (let i = 0; i < c.length; i++) a += c[i] * ((i % 97) + 1); return a; }, rel = (m, cp) => m.position.subtract(cp).asArray();
       WT_DEBUG.skyProbe = () => { const cam = scene.activeCamera, cp = cam.globalPosition || cam.position; return { eye: cp.asArray(), gg: rel(gg, cp), moon: rel(moon, cp), moonVisible: moon.isVisible, limb: sum(limb), haze: sum(haze), ring: WT_DEBUG.ringPos ? WT_DEBUG.ringPos(cp) : null }; }; }
-    const ggPainter = scene.onBeforeRenderObservable.add(() => {
+    const ggPaintTick = () => {
       const Pz = passes[pi]; if (!Pz) return; const t0 = performance.now(); while (Pz.y < Pz.h && performance.now() - t0 < 8) Pz.row(Pz.y++);
       if (Pz.y < Pz.h) return;
       Pz.ctx.putImageData(Pz.img, 0, 0); Pz.tex.update(); ggMat.albedoTexture = Pz.tex; if (pi > 0) { Pz.img = null; passes[0].img = null; } // the quick pass's pixels go once the sharp pass replaces it
       if (pi === 0) { gg.isVisible = limb.isVisible = haze.isVisible = ringShade.isVisible = stormShell.isVisible = true; PERF.events['Gas giant painted'] = performance.now() - PERF.t0; }
       else { passes[0].tex.dispose(); PERF.events['Gas giant sharpened'] = performance.now() - PERF.t0; scene.onBeforeRenderObservable.remove(ggPainter); }
       pi++;
-    });
+    };
+    const ggPainter = scene.onBeforeRenderObservable.add(ggPaintTick); WT_DEBUG.painters.push(ggPaintTick);
   } catch (e) { console.warn('Gas giant unavailable', e); try { const d = document.createElement('div'); d.textContent = 'Gas giant error: ' + ((e && e.message) || e); d.style.cssText = 'position:fixed;left:8px;bottom:40px;z-index:99999;background:#400;color:#fdd;font:12px/1.4 monospace;padding:6px 8px;max-width:60vw;pointer-events:none'; document.body.appendChild(d); } catch (_) {} }
   try { // the star's anamorphic streak: a thin horizontal glow through it, always level with the screen
     const sc = document.createElement('canvas'); sc.width = 256; sc.height = 16; const sg = sc.getContext('2d'), gr = sg.createLinearGradient(0, 0, 256, 0);

@@ -83,7 +83,9 @@ function cached(url) {
     if (line.replace(/[\d.]+ fps/, '') !== last.replace(/[\d.]+ fps/, '')) { log(line); last = line; }
     if (st.ready && st.left === 0) break;
     if ((Date.now() - t0) / 1000 > opt.timeout) { log('timed out waiting for the sky'); report.errors.push('timed out waiting for the sky to paint'); break; }
-    await page.waitForTimeout(1000);
+    // Run the page's own painters for a couple of seconds between frames (they'd otherwise get ~8 ms a frame at ~1 frame a second)
+    await page.evaluate(() => { const D = window.WT_DEBUG, t = performance.now(); if (!D.painters.length) return; while (performance.now() - t < 2000 && D.paintLeft() > 0) for (const f of D.painters) f(); });
+    await page.waitForTimeout(300);
   }
   report.skyPaintedAfter = secs();
   await lowRes(false);
@@ -120,7 +122,7 @@ function cached(url) {
       await page.waitForTimeout(opt.settle * 1000);
       if (spec.startsWith('review:')) await page.evaluate(() => { const D = window.WT_DEBUG, SH = D.__pose, cam = D.camera; if (!SH.eye) { const [a, b, r, t] = SH.pose(); cam.target = t; cam.alpha = a; cam.beta = b; cam.radius = r; } }); // re-pose: following views drift
       await frames(3); // the paint queue may have new work (the moon base builds on first visit); let a few frames through
-      for (let k = 0; k < 120 && await page.evaluate(() => WT_DEBUG.paintLeft()) > 0; k++) await page.waitForTimeout(500);
+      for (let k = 0; k < 120 && await page.evaluate(() => WT_DEBUG.paintLeft()) > 0; k++) { await page.evaluate(() => { const t = performance.now(); while (performance.now() - t < 1500 && WT_DEBUG.paintLeft() > 0) for (const f of WT_DEBUG.painters) f(); }); await page.waitForTimeout(300); }
       rec.sky = await page.evaluate(() => WT_DEBUG.skyProbe ? WT_DEBUG.skyProbe() : null);
       rec.fps = await page.evaluate(() => WT_DEBUG.scene.getEngine().getFps());
       await page.screenshot({ path: path.join(OUT, file) });
