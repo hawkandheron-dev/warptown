@@ -3752,6 +3752,9 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
   }
 
   let paused = false, skyReady = false;
+  // Read-only hooks for the headless screenshot harness (tools/shots.js): is the sky finished, how much is still being painted, and
+  // where the sky stage's bodies sit relative to the camera. Nothing in the game reads these.
+  const WT_DEBUG = window.WT_DEBUG = { skyReady: () => skyReady, paintLeft: () => 0, perf: PERF, scene, camera };
   await perfMark('Setting up views');
   /* ---------- Views ---------- */
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -5488,6 +5491,7 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
     { name: 'The ring plane, edge-on from the rubble layer', fov: 0.9, pose: () => { const h = B.Vector3.Dot(S0.subtract(A), RING_N), e = S0.subtract(RING_N.scale(h - 6)).subtract(GG_DIR0.scale(300)); return poseFrom(e, e.add(GG_DIR0.scale(1000)).add(RING_N.scale(60))); } },
     { name: 'Arrival: through the wormhole, the giant ahead', fov: 1.0, pose: () => { const e = W.add(S0.subtract(W).normalize().scale(220)).add(RING_N.scale(60)); return poseFrom(e, S0.add(GG_DIR0.scale(1500))); } },
   ];
+  WT_DEBUG.shots = SHOTS;
   const nextFrame = () => new Promise(r => scene.onAfterRenderObservable.addOnce(() => r()));
   const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
   let sheetCanvas = null;
@@ -6222,6 +6226,9 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
           L.seq.pop(); L.b.setEnabled(true); L.m.alpha = 1; L.t = 0.04 + 0.05 * rnd(); break; } }
       gg.computeWorldMatrix(true); });
     gg.isVisible = false; const passes = [makePass(1536, 768), makePass(3072, 1536)]; let pi = 0;
+    WT_DEBUG.paintLeft = () => paintJobs.length + (passes[pi] ? 1 : 0) + (window.WT_MOON_TEX && !moonReady ? 1 : 0);
+    { const sum = m => { const c = m.getVerticesData(B.VertexBuffer.ColorKind); let a = 0; if (c) for (let i = 0; i < c.length; i++) a += c[i] * ((i % 97) + 1); return a; }, rel = (m, cp) => m.position.subtract(cp).asArray();
+      WT_DEBUG.skyProbe = () => { const cam = scene.activeCamera, cp = cam.globalPosition || cam.position; return { eye: cp.asArray(), gg: rel(gg, cp), moon: rel(moon, cp), moonVisible: moon.isVisible, limb: sum(limb), haze: sum(haze), ring: WT_DEBUG.ringPos ? WT_DEBUG.ringPos(cp) : null }; }; }
     const ggPainter = scene.onBeforeRenderObservable.add(() => {
       const Pz = passes[pi]; if (!Pz) return; const t0 = performance.now(); while (Pz.y < Pz.h && performance.now() - t0 < 8) Pz.row(Pz.y++);
       if (Pz.y < Pz.h) return;
@@ -6270,6 +6277,7 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
     ring.material = ringMat; ring.isPickable = false; ring.__bg = true; ring.renderingGroupId = 0; ring.applyFog = false; ring.rotationQuaternion = RQ.clone(); ring.alwaysSelectAsActiveMesh = true;
     fill.excludedMeshes.push(ring); rim.excludedMeshes.push(ring); if (glowLayer) glowLayer.addExcludedMesh(ring);
     scene.onBeforeActiveMeshesEvaluationObservable.add(() => { const cam = scene.activeCamera; if (!cam) return; { const cp = cam.globalPosition || cam.position; ring.position.copyFrom(skyEye.on ? cp.add(skyEye.off) : cp.add(GG_DIR.scale(GG_DIST)).subtract(RN.scale(skyRingH(cp)))); } ring.computeWorldMatrix(true); });
+    WT_DEBUG.ringPos = cp => ring.position.subtract(cp).asArray();
   } catch (e) { console.warn('Rings unavailable', e); }
   if (false) // mothballed for now: Aman and its elevator are switched off, the code is kept
   // ----- Aman, the moon: Titan-like, wrapped in orange haze, warmed into a hothouse; the lights of Taniquetil, the mountain, at the middle of its disc -----
