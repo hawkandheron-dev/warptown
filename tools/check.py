@@ -22,5 +22,10 @@ if i >= 0:
     print(f"WT_MODELS: {len(d['meta'])} models, blob {len(d['blob']) // 1024} KB (base64), textures {sorted(d['tex'])}")
 else: print('WT_MODELS: missing'); ok = False
 for name in ['WT_MOON_TEX', 'WT_REGOLITH']: print(f'{name}:', 'present' if f'window.{name} = ' in html else 'MISSING')
+i = html.find('window.WT_MOONROCKS = ')  # optional: the base falls back to faceted stones without it
+if i >= 0:
+    j = html.index('</script>', i); src = html[i + len('window.WT_MOONROCKS = '):j]; d = json.loads(src[:src.rfind('};') + 1])
+    print(f"WT_MOONROCKS: {len(d['rocks'])} rocks, {sum(r['ni'] // 3 for r in d['rocks'])} triangles in all")
+else: print('WT_MOONROCKS: not present (faceted stones are used)')
 print(f'page size: {len(html.encode("utf8")) / 1e6:.2f} MB')
 sys.exit(0 if ok else 1)
