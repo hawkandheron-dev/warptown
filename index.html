@@ -6314,6 +6314,26 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
     scene.onBeforeActiveMeshesEvaluationObservable.add(() => { const cam = scene.activeCamera; if (!cam) return; { const cp = cam.globalPosition || cam.position; skyAt(cp, ring); } ring.computeWorldMatrix(true); });
     WT_DEBUG.ringPos = cp => ring.position.subtract(cp).asArray();
   } catch (e) { console.warn('Rings unavailable', e); }
+  // ----- The sector from afar: a point of light where it really is, whenever you're away from it (at the moon; later, on the trip) -----
+  // Everything in the sector spans about 20 km; from the moon base, 26,400 km away, that's 0.04 degrees, well under a pixel, so it
+  // shows as a point. Its light is sunlight off its structures (the Mandjet alone is 4.8 km of sunlit hull) and its own lights. The
+  // sunlit part follows the phase, as for a planet (a Lambert sphere: full when the star is behind you, nothing when it's behind
+  // the sector). From the base the star is almost behind the sector (phase angle 161 degrees), so what shows there is mostly the
+  // sector's own lights: a faint warm point 22 degrees up, about 19 degrees from the star. The giant and the moon's ground hide it
+  // like anything else in the sky.
+  try {
+    const secM = new B.StandardMaterial('sectorLightsMat', scene); secM.disableLighting = true; secM.emissiveTexture = glowTex; secM.opacityTexture = glowTex;
+    secM.diffuseColor = B.Color3.Black(); secM.specularColor = B.Color3.Black(); secM.alphaMode = B.Engine.ALPHA_ADD; secM.disableDepthWrite = true; secM.backFaceCulling = false;
+    const sec = B.MeshBuilder.CreatePlane('sectorLights', { size: 1 }, scene); sec.material = secM; sec.billboardMode = B.Mesh.BILLBOARDMODE_ALL;
+    sec.isPickable = false; sec.__bg = true; sec.renderingGroupId = 0; sec.applyFog = false; sec.isVisible = false; fill.excludedMeshes.push(sec); rim.excludedMeshes.push(sec); if (glowLayer) glowLayer.addExcludedMesh(sec);
+    const sunSys = toSys(starDir).normalize(), HALF = 0.006; // the glow's half-width on the sky, radians: its bright core is about a fifth of that, a few pixels, like a bright star
+    WT_DEBUG.sectorLights = sec;
+    scene.onBeforeActiveMeshesEvaluationObservable.add(() => { const cam = scene.activeCamera; if (!cam) return; const cp = cam.globalPosition || cam.position;
+      const d = SYS.sector.subtract(SKY.eye), dist = d.length(); sec.isVisible = dist > 5000; if (!sec.isVisible) return; // in the sector itself (eye lifted at most 2,500 km) it's the real thing
+      sec.position.copyFrom(cp).addInPlace(fromSys(d.scale(SKY.k))); sec.scaling.setAll(2 * dist * SKY.k * HALF);
+      const a = Math.acos(Math.max(-1, Math.min(1, -B.Vector3.Dot(d, sunSys) / dist))), lit = ((Math.PI - a) * Math.cos(a) + Math.sin(a)) / Math.PI; // phase angle; Lambert phase law
+      const k = 0.5 + 1.0 * lit; secM.emissiveColor.set(k, k * 0.9, k * 0.78); }); // its own lights (warm) plus sunlight off the hulls
+  } catch (e) { console.warn('Sector lights unavailable', e); }
   if (false) // mothballed for now: Aman and its elevator are switched off, the code is kept
   // ----- Aman, the moon: Titan-like, wrapped in orange haze, warmed into a hothouse; the lights of Taniquetil, the mountain, at the middle of its disc -----
   // From the sector at the L1 point it's 52,000 km away and 5.7 degrees across, opposite the giant. The star is 64 degrees
