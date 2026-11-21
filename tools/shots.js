@@ -13,7 +13,8 @@
 //   walk:<name>   a data-walk button (walk:deck, walk:moon, walk:cyl, ...)
 //   review:<n>    pose n (1-15) of the review sheet ("Capture review sheet" in the panel)
 //   giant, giantTele   aliases for review:9 (the giant beyond the station) and review:10 (telephoto)
-//   aim:<view>:giant   a view (or walk:<name>), then the camera turned to look straight at the giant's centre (or :moon, the sky moon)
+//   aim:<view>:giant   an orbit view, then the camera turned to look straight at the giant's centre (or :moon, the sky moon, or
+//                      :sector, the sector's lights seen from afar)
 //
 // --page <file> loads another copy of the page (for example the last commit's, to compare against).
 //
@@ -126,7 +127,7 @@ function cached(url) {
       await frames(3);
       await page.waitForTimeout(opt.settle * 1000);
       if (aim) { // turn the camera to face the body's centre, from where it stands (an orbit camera keeps its position, a walking one its place)
-        rec.aim = await page.evaluate(aim => { const D = window.WT_DEBUG, cam = D.scene.activeCamera, B = BABYLON, k = D.skyProbe(), o = aim === 'moon' ? k.moon : k.gg;
+        rec.aim = await page.evaluate(aim => { const D = window.WT_DEBUG, cam = D.scene.activeCamera, B = BABYLON, k = D.skyProbe(), o = aim === 'moon' ? k.moon : aim === 'sector' ? (D.sectorLights ? D.sectorLights.position.subtract(cam.globalPosition || cam.position).asArray() : null) : k.gg;
           if (!o) throw new Error('no sky probe'); const dir = new B.Vector3(...o).normalize(), eye = (cam.globalPosition || cam.position).clone();
           cam.fov = 1.2; if (cam.setTarget && cam instanceof B.ArcRotateCamera) { D.freeView(); cam.lowerBetaLimit = 0; cam.upperBetaLimit = Math.PI; cam.setTarget(eye.add(dir.scale(50))); cam.setPosition(eye); }
           else if (cam.setTarget) cam.setTarget(eye.add(dir.scale(50))); return dir.asArray(); }, aim);

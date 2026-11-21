@@ -3942,9 +3942,9 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
   // It's a trickle next to the scoopers; the base matters more as a foothold than as a fuel source.
   const MOON_O = V(0, 30000, 0), MOON_UP = V(0.24444, 0.85175, 0.46344).normalize(), MOON_G = 0.1 * 9.80665, MOON_RAD = 1062000;
   const MOON_GIANT_W = V(0.84180, 0.47552, 0.25546).normalize(); // from the base toward the giant's centre
-  // The shared sky seen from the base: the offset from your eye to the giant's centre (world, sky units), and your eye in the
-  // giant's own frame (for the limb and haze, which depend on where you look from). The gas giant code reads these.
-  const skyEye = { on: false, off: V(2002.22512, 1131.01448, 607.60358), eyeL: V(-977.07842, -15.95852, -2168.48896), rebake: null };
+  // Which stage the sky is drawn for: on = you're at the moon (the sky stage then puts your eye on the moon's surface, from where
+  // the camera is relative to the moon's centre; see "The system frame" in the sky section). rebake redoes the giant's limb and haze.
+  const skyEye = { on: false, rebake: null };
   const smoothM = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const moonFrame = new B.TransformNode('moonFrame', scene); moonFrame.position.copyFrom(MOON_O);
   const mZ0 = MOON_GIANT_W.subtract(MOON_UP.scale(B.Vector3.Dot(MOON_GIANT_W, MOON_UP))).normalize(), mX = B.Vector3.Cross(MOON_UP, mZ0).normalize(), mZ = B.Vector3.Cross(mX, MOON_UP).normalize();
@@ -4131,7 +4131,7 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
     if (tc >= 100 && moonLoads !== cyc) { moonLoads = cyc; if (SECTOR.moonbase && SECTOR.moonbase.built) deliverHe3(2); }
     const c = moonCam(), on = !!c && B.Vector3.DistanceSquared(c, MOON_O) < 12000 * 12000;
     if (on && !moonBuilt) buildMoon();
-    if (on !== moonActive) { moonActive = on; skyEye.on = on; moonMeshes.forEach(m => m.setEnabled(on)); if (skyEye.rebake) skyEye.rebake(on); if (on) scene.fogMode = B.Scene.FOGMODE_NONE;
+    if (on !== moonActive) { moonActive = on; skyEye.on = on; moonMeshes.forEach(m => m.setEnabled(on)); if (on) scene.fogMode = B.Scene.FOGMODE_NONE;
       for (const cam of scene.cameras) cam.maxZ = on ? 20000 : 80000;
       // The overview camera stays within 260 m of the base and no more than 45 degrees up, so the horizon it sees (under 20 km
       // from 185 m up) always falls on ground that exists: this is a patch of the moon, not the whole moon
@@ -5914,6 +5914,39 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
   // How far below the camera the sky's ring plane sits: the real height above the rubble layer, scaled to the sky (about 25 at the
   // station, 950 m up; near zero down in the rubble, where the rings become a razor-thin line across the giant)
   const skyRingH = cp => { const h = B.Vector3.Dot(cp.subtract(A), RING_N) * 0.026; return Math.sign(h || 1) * Math.min(120, Math.max(0.3, Math.abs(h))); };
+  // ----- The system frame: the giant, the moon and the sector where they really are, so the sky can be drawn from any eye -----
+  // Positions in km, as plain doubles, in the giant's own frame: x = RING_N × GG_DIR0, y = RING_N (the ring plane's north),
+  // z = GG_DIR0, with the giant's centre at the origin. The world's axes are the same at every stage (the stars don't turn), so
+  // this frame maps to the world by the same rotation everywhere. The sky stage is a scaled copy of the frame placed round the
+  // camera: each body is drawn at (its position − the eye) × SKY.k, so its direction and angular size are exact and only its
+  // distance is shrunk (the sky draws behind everything near, so there distance sets only the order things are drawn in).
+  // The giant is Neptune-sized, 24,600 km in radius; the sector sits at the rings' outer edge, 2.51 radii (61,700 km) out, where
+  // it's 47 degrees across. The moon (radius 1,062 km for 0.1 g) orbits 2.02 radii out, 25 degrees round from the sector.
+  const SKY_K0 = 3000 * Math.sin(23.5 * Math.PI / 180) / 24600; // sky units per km at the usual scale (the giant 3 km of sky away from the sector)
+  const SYS = { giantR: 24600, ringOut: 3000 * 1.004 / SKY_K0, sector: V(0, 0, -3000 / SKY_K0),
+    moon: { c: V(Math.sin(-25 * Math.PI / 180) * 2.02 * 24600, 0, -Math.cos(-25 * Math.PI / 180) * 2.02 * 24600), r: 1062 } };
+  const SYS_X = B.Vector3.Cross(RING_N, GG_DIR0).normalize();
+  const toSys = w => V(B.Vector3.Dot(w, SYS_X), B.Vector3.Dot(w, RING_N), B.Vector3.Dot(w, GG_DIR0)); // a world direction in the system frame
+  const fromSys = l => SYS_X.scale(l.x).addInPlace(RING_N.scale(l.y)).addInPlace(GG_DIR0.scale(l.z));
+  const MOON_CW = MOON_O.subtract(MOON_UP.scale(MOON_RAD)); // the moon's centre in the base stage's world (m): the base is a tile of its surface
+  // The eye, in the system frame (km), for where the camera is. Two stages so far:
+  //  - at the moon: the moon's centre plus where you are relative to it (the base's ground is a piece of the moon's surface);
+  //  - in the sector: its anchor (the sector is 20 km across, 0.02 degrees from 61,700 km, so it's one point), lifted off the ring
+  //    plane by skyRingH: the real height above the rubble layer exaggerated about 500 times, so the rings read as a plane below you.
+  // The limb and haze shading are baked for the bake eye, which in the sector leaves out that exaggerated lift (they were tuned that way).
+  const skyEyeAt = cp => skyEye.on ? SYS.moon.c.add(toSys(cp.subtract(MOON_CW)).scaleInPlace(1e-3)) : SYS.sector.add(V(0, skyRingH(cp) / SKY_K0, 0));
+  const skyBakeEyeAt = eye => skyEye.on ? eye : SYS.sector;
+  // Worked out once a frame, before anything in the sky is placed: the scale, the offset from the camera to the giant's centre
+  // (world, sky units), and whether you're so close to the moon that its own ground stands in for it. The scale only shrinks if the
+  // eye is so far out that the rings' far edge would land beyond the stars (6.8 km of sky); from the sector it's 6.0 km.
+  const SKY = { k: SKY_K0, scale: 1, eye: SYS.sector.clone(), off: V(0, 0, 0), bakeEye: null, moonHidden: false };
+  const skyMoved = (a, b) => { const la = a.length(), lb = b.length(); return Math.abs(la - lb) > 1e-3 * la || B.Vector3.Dot(a, b) / (la * lb) < Math.cos(0.05 * Math.PI / 180); }; // rebake past 0.05 degrees or 0.1% in distance
+  scene.onBeforeActiveMeshesEvaluationObservable.add(() => { const cam = scene.activeCamera; if (!cam) return; const e = skyEyeAt(cam.globalPosition || cam.position);
+    SKY.eye.copyFrom(e); SKY.k = Math.min(SKY_K0, 6300 / (e.length() + SYS.ringOut)); SKY.scale = SKY.k / SKY_K0;
+    SKY.off.copyFrom(fromSys(e.scale(-SKY.k))); SKY.moonHidden = B.Vector3.Distance(e, SYS.moon.c) < SYS.moon.r * 1.05;
+    const be = skyBakeEyeAt(e); if (skyEye.rebake && (!SKY.bakeEye || skyMoved(SKY.bakeEye, be))) { SKY.bakeEye = be.clone(); skyEye.rebake(be.scale(SKY_K0)); } });
+  const skyAt = (cp, m) => { m.position.copyFrom(cp).addInPlace(SKY.off); m.scaling.setAll(SKY.scale); }; // a sky body centred on the giant
+  WT_DEBUG.sky = SKY;
   const ringDensAt = t => { // how dense the rings are across their width, t = 0 at the inner edge to 1 at the outer
   let dens = 0.55 + 0.35 * (fbm3(t * 40, 1.5, 2.5, 611, 4) - 0.5) * 2 + 0.12 * Math.sin(t * 900) * (fbm3(t * 9, 3, 1, 613, 2) - 0.3);
   if (t < 0.22) dens *= 0.28 + t;                                  // faint inner ring
@@ -6121,8 +6154,7 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
     // 1.93 radii for those densities), so tides stretch it a little but can't pull it apart. It's tidally locked, turning one
     // face to the giant, and sits 25° round its orbit from the sector: about 32,000 km away, so 4.5° across (nine full Moons),
     // nearly full, 50° to one side of the giant along the line of the rings. Its night side is lit faintly by the giant.
-    const MOON_A = 2.02 * GG_R, MOON_R = GG_R * 1062 / 24600, MOON_PHI = -25 * D2R;
-    const moonLocal = V(Math.sin(MOON_PHI) * MOON_A, 0, -Math.cos(MOON_PHI) * MOON_A), moonToGiant = moonLocal.scale(-1).normalize();
+    const MOON_R = SYS.moon.r * SKY_K0, moonLocal = SYS.moon.c.scale(SKY_K0), moonToGiant = moonLocal.scale(-1).normalize(); // from the system frame
     const moonQ = (() => { const Xm = moonToGiant, Ym = V(0, 1, 0), Zm = B.Vector3.Cross(Xm, Ym).normalize(); return B.Quaternion.FromRotationMatrix(B.Matrix.FromValues(Xm.x, Xm.y, Xm.z, 0, Ym.x, Ym.y, Ym.z, 0, Zm.x, Zm.y, Zm.z, 0, 0, 0, 0, 1)); })(); // longitude 0 faces the giant
     const moonOffW = moonLocal.rotateByQuaternionToRef(ringQuat, new B.Vector3()), moonRotW = ringQuat.multiply(moonQ);
     const moonM = pbr('moonMat', '#ffffff', 0, 1, null); moonM.albedoColor = new B.Color3(0.22, 0.22, 0.22); moonM.environmentIntensity = 0; moonM.specularIntensity = 0;
@@ -6189,8 +6221,8 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
         cols[k] = c[0]; cols[k + 1] = c[1]; cols[k + 2] = c[2]; cols[k + 3] = c[3]; }
       m.setVerticesData(B.VertexBuffer.ColorKind, cols, false, 4); m.hasVertexAlpha = true; };
     const LIMB_A = mu => [0, 0, 0, 0.7 * Math.pow(1 - mu, 1.5)], HAZE_A = mu => [0.25, 0.5, 0.42, 0.17 + 0.66 * Math.pow(1 - mu, 3)]; // darker toward the edge; a light aqua haze over everything, thickening to a bright rim
-    skyEye.rebake = onMoon => { try { const e = onMoon ? skyEye.eyeL : V(0, 0, -GG_DIST); bakeRim(limb, LIMB_A, e); bakeRim(haze, HAZE_A, e); } catch (err) { overlayFail(err); } }; // rebaked when you move between the sector and the moon
-    skyEye.rebake(false);
+    skyEye.rebake = e => { try { bakeRim(limb, LIMB_A, e); bakeRim(haze, HAZE_A, e); } catch (err) { overlayFail(err); } }; // e: the eye in the giant's frame, sky units; rebaked when the eye moves (the sky stage decides when)
+    skyEye.rebake(V(0, 0, -GG_DIST));
     ringShade.rotationQuaternion = ringQuat.clone(); stormShell.rotationQuaternion = ringQuat.clone(); // the ring shadow is fixed to the star, not to the turning clouds
     // Ringshine: sunlight off the rings lights the night side faintly, so it shows its bands instead of flat black
     const ringshine = new B.HemisphericLight('ggRingshine', RING_N.clone(), scene); ringshine.diffuse = new B.Color3(0.3, 0.42, 0.5); ringshine.groundColor = new B.Color3(0.24, 0.34, 0.42); ringshine.specular = B.Color3.Black(); ringshine.intensity = 1; ringshine.includedOnlyMeshes = [gg];
@@ -6211,13 +6243,13 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
     const Xs = B.Vector3.Cross(RING_N, GG_DIR0).normalize(), sLoc = [B.Vector3.Dot(starDir, Xs), B.Vector3.Dot(starDir, RING_N), B.Vector3.Dot(starDir, GG_DIR0)];
     let boltRng = 1, stormT = 0; const rnd = () => (boltRng = (boltRng * 16807) % 2147483647) / 2147483647;
     scene.onBeforeActiveMeshesEvaluationObservable.add(() => { const cam = scene.activeCamera; if (!cam) return; const cp = cam.globalPosition || cam.position;
-      gg.position.copyFrom(skyEye.on ? cp.add(skyEye.off) : cp.add(GG_DIR.scale(GG_DIST)).subtract(RING_N.scale(skyRingH(cp)))); ringShade.position.copyFrom(gg.position); ggFixed.position.copyFrom(gg.position);
+      skyAt(cp, gg); skyAt(cp, ringShade); skyAt(cp, ggFixed); // the giant at its place in the system, seen from your eye
       const dt = paused ? 0 : Math.min(0.1, engine.getDeltaTime() / 1000); stormShell.position.copyFrom(gg.position); stormT += dt;
-      for (const SP of stormPatches) { SP.m.isVisible = SP.done && gg.isVisible; SP.m.position.copyFrom(gg.position); }
+      for (const SP of stormPatches) { SP.m.isVisible = SP.done && gg.isVisible; skyAt(cp, SP.m); }
       stormShell.rotationQuaternion = ringQuat.multiply(B.Quaternion.RotationAxis(new B.Vector3(fd[0], fd[1], fd[2]), 0.006 * Math.sin(stormT * 0.5))); // the superstorms rock very slightly
       for (const SP of stormPatches) SP.m.rotationQuaternion = SP.fixed ? ringQuat : stormShell.rotationQuaternion;
-      { const tNow = performance.now() / 1000; DIVES.forEach((D, k) => { const m = diveMeshes[k], on = D.on && SECTOR.scoop.built && gg.isVisible; m.isVisible = on; if (on) { m.position.copyFrom(gg.position); m.rotationQuaternion = ringQuat; diveVerts(m, D, tNow); } }); }
-      moon.isVisible = moonReady && gg.isVisible && !skyEye.on; moon.position.copyFrom(gg.position).addInPlace(moonOffW); // the moon rides with the sky stage, like the giant
+      { const tNow = performance.now() / 1000; DIVES.forEach((D, k) => { const m = diveMeshes[k], on = D.on && SECTOR.scoop.built && gg.isVisible; m.isVisible = on; if (on) { skyAt(cp, m); m.rotationQuaternion = ringQuat; diveVerts(m, D, tNow); } }); }
+      moon.isVisible = moonReady && gg.isVisible && !SKY.moonHidden; moon.position.copyFrom(gg.position).addInPlace(moonOffW.scale(SKY.scale)); moon.scaling.setAll(SKY.scale); // the moon at its place too; hidden when you're on it
       if (gg.isVisible) for (const L of bolts) { L.t -= dt; if (L.t > 0) continue;
         if (L.seq.length) { const [on, k] = L.seq.shift(); L.b.setEnabled(on); L.m.alpha = k; L.t = on ? 0.03 + 0.06 * rnd() : 0.03 + 0.1 * rnd(); continue; } // the next pulse of this strike
         if (L.b.isEnabled()) { L.b.setEnabled(false); L.t = 1.5 + 4 * rnd(); continue; } // the strike is over
@@ -6279,7 +6311,7 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
     ringMat.specularColor = B.Color3.Black(); ringMat.backFaceCulling = false; ringMat.disableDepthWrite = true;
     ring.material = ringMat; ring.isPickable = false; ring.__bg = true; ring.renderingGroupId = 0; ring.applyFog = false; ring.rotationQuaternion = RQ.clone(); ring.alwaysSelectAsActiveMesh = true;
     fill.excludedMeshes.push(ring); rim.excludedMeshes.push(ring); if (glowLayer) glowLayer.addExcludedMesh(ring);
-    scene.onBeforeActiveMeshesEvaluationObservable.add(() => { const cam = scene.activeCamera; if (!cam) return; { const cp = cam.globalPosition || cam.position; ring.position.copyFrom(skyEye.on ? cp.add(skyEye.off) : cp.add(GG_DIR.scale(GG_DIST)).subtract(RN.scale(skyRingH(cp)))); } ring.computeWorldMatrix(true); });
+    scene.onBeforeActiveMeshesEvaluationObservable.add(() => { const cam = scene.activeCamera; if (!cam) return; { const cp = cam.globalPosition || cam.position; skyAt(cp, ring); } ring.computeWorldMatrix(true); });
     WT_DEBUG.ringPos = cp => ring.position.subtract(cp).asArray();
   } catch (e) { console.warn('Rings unavailable', e); }
   if (false) // mothballed for now: Aman and its elevator are switched off, the code is kept
