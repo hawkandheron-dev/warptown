@@ -1,0 +1,8 @@
+# Raw asset downloads (large; see assets/SOURCES.md)
+raw/
+*.zip
+*.tif
+*.exr
+*.blend
+.DS_Store
+node_modules/
