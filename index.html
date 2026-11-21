@@ -194,9 +194,9 @@
         <button type="button" data-view="scoop" aria-pressed="false">Helium-3 depot</button>
         <button type="button" data-view="sc" aria-pressed="false">Follow a scooper</button>
       </div>
-      <h3>The moon</h3>
-      <div class="views" role="group" aria-label="The moon">
-        <button type="button" data-view="moonbase" aria-pressed="false">Moon base</button>
+      <h3>Eressea</h3>
+      <div class="views" role="group" aria-label="Eressea">
+        <button type="button" data-view="moonbase" aria-pressed="false">Eressea base</button>
       </div>
       <h3>The Mandjet</h3>
       <div class="views" role="group" aria-label="The Mandjet">
@@ -217,7 +217,7 @@
         <button class="btn" type="button" data-walk="stores">Walk the stores</button>
         <button class="btn" type="button" data-walk="commons">Walk the commons</button>
         <button class="btn" type="button" data-walk="cyl">Walk the Mandjet</button>
-        <button class="btn" type="button" data-walk="moon">Walk the moon base</button>
+        <button class="btn" type="button" data-walk="moon">Walk Eressea base</button>
         <button class="btn" type="button" data-walk="aman" hidden>Ride the elevator down to Taniquetil</button>
         <button class="btn" type="button" data-walk="library">Walk the library</button>
         <button class="btn" type="button" data-walk="gym">Walk the gym and clinic</button>
@@ -326,7 +326,7 @@
     Mandjet trees: Textured Stylized Trees by Quaternius (CC0, quaternius.com).
     Milky Way: ESO/S. Brunier, <a href="https://www.eso.org/public/images/eso0932a/" target="_blank" rel="noopener">CC BY 4.0</a>.
     Moon surface: NASA’s Scientific Visualization Studio, <a href="https://svs.gsfc.nasa.gov/4720" target="_blank" rel="noopener">CGI Moon Kit</a> (LRO camera and laser altimeter data).
-    Moon base ground: <a href="https://polyhaven.com/a/moon_meteor_02" target="_blank" rel="noopener">Poly Haven</a> Moon collection (CC0), regolith simulant scanned at Spaceport Rostock’s lab.</p>
+    Eressea base ground: <a href="https://polyhaven.com/a/moon_meteor_02" target="_blank" rel="noopener">Poly Haven</a> Moon collection (CC0), regolith simulant scanned at Spaceport Rostock’s lab.</p>
     </details>
   </aside>
 </div>
@@ -4160,8 +4160,8 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
     const dp = Math.hypot(x - PAD.x, z - PAD.z); if (dp > 35 - body && dp < 41 + body) { const ang = Math.atan2(x - PAD.x, z - PAD.z) - Math.atan2(-PAD.x, -PAD.z); if (Math.abs(Math.atan2(Math.sin(ang), Math.cos(ang))) > 0.3) return true; } // the blast berm, open toward the hub
     if (Math.hypot(x - PLANT.x, z - PLANT.z) < 46 + body) return true; if (Math.hypot(x - MAST.x, z - MAST.z) < 2 + body) return true;
     if (x > SOLAR.x0 - 6 && x < SOLAR.x1 + 6 && z > SOLAR.z0 - 3 && z < SOLAR.z1 + 3) return true; return false; };
-  const moonTitle = (x, z) => { if (Math.hypot(x, z) < 50) return 'Moon base: the habitat'; if (Math.hypot(x - PAD.x, z - PAD.z) < 46) return 'Moon base: launch pad';
-    if (Math.hypot(x - PLANT.x, z - PLANT.z) < 70) return 'Moon base: helium-3 plant'; if (inField(x, z)) return 'Moon base: mining field'; if (x > SOLAR.x0 - 20 && x < SOLAR.x1 + 20 && z > SOLAR.z0 - 20 && z < SOLAR.z1 + 20) return 'Moon base: solar farm'; return 'The moon, 0.1 g'; };
+  const moonTitle = (x, z) => { if (Math.hypot(x, z) < 50) return 'Eressea base: the habitat'; if (Math.hypot(x - PAD.x, z - PAD.z) < 46) return 'Eressea base: launch pad';
+    if (Math.hypot(x - PLANT.x, z - PLANT.z) < 70) return 'Eressea base: helium-3 plant'; if (inField(x, z)) return 'Eressea base: mining field'; if (x > SOLAR.x0 - 20 && x < SOLAR.x1 + 20 && z > SOLAR.z0 - 20 && z < SOLAR.z1 + 20) return 'Eressea base: solar farm'; return 'Eressea, 0.1 g'; };
   { const W = l => B.Vector3.TransformCoordinates(l, moonFrame.computeWorldMatrix(true));
     VIEWS.moonbase = { r: 200, eye: () => W(V(-90, moonH(-90, -170) + 38, -170)), up: () => MOON_UP.clone(), target: () => W(V(10, moonH(10, 60) + 12, 60)) }; } // from behind the base, toward the pad and the giant
   const fp = (() => {
@@ -4227,14 +4227,14 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
       bike: true, bikeBlocked: (y, z, alt) => cylBlocked(y, z, 0.6, { bike: true, alt }) || (alt < 3.6 && tramBlocks(y, z, 0.6)),
     };
     rooms.aman = {
-      title: 'Taniquetil summit, Aman', view: 'skyport', node: amanFrame, rate: () => 0, floorX: 0, fast: 2.6, g: AMAN_G, upW: AMAN_UP,
-      note: 'A climber brought you 52,000 km down the ribbon, about two days. Gravity is 0.14 g, so jumps float. It is night: the star is below the horizon, and the giant hangs overhead.',
+      title: 'Taniquetil summit, Aman', view: 'skyport', gNote: 'night on Aman', node: amanFrame, rate: () => 0, floorX: 0, fast: 2.6, g: AMAN_G, upW: AMAN_UP,
+      note: 'A climber brought you 52,000 km down the ribbon, about two days. Gravity is 0.14 g, so jumps float. It is night: the star is below the horizon, and Ilmaren hangs overhead.',
       toNode: v => V(v.y, amanH(v.y, v.z) - v.x, v.z), fromNode: p => V(amanH(p.x, p.z) - p.y, p.x, p.z), dirAt: v => V(v.y, -v.x, v.z), upNode: () => V(0, 1, 0), // no spin here: up is straight up from the ground
       blocked: (y, z) => amanBlocked(y, z, BODY), titleAt: amanTitle, start: { y: 42, z: 8, h: Math.PI / 2 }, minZ: 0.2,
     };
     rooms.moon = {
-      title: 'Moon base', view: 'moonbase', node: moonFrame, rate: () => 0, floorX: 0, fast: 2.6, g: MOON_G, upW: MOON_UP,
-      note: 'A lander brought you down from the depot. Gravity is 0.1 g, so a jump carries you a long way and lands slowly. No air: the sky is black in daylight, the shadows are sharp, and the giant fills a third of the sky and never moves.',
+      title: 'Eressea base', view: 'moonbase', gNote: 'day on Eressea', node: moonFrame, rate: () => 0, floorX: 0, fast: 2.6, g: MOON_G, upW: MOON_UP,
+      note: 'A lander brought you down from the depot. Gravity is 0.1 g, so a jump carries you a long way and lands slowly. No air: the sky is black in daylight, the shadows are sharp, and Ilmaren fills a third of the sky and never moves.',
       toNode: v => V(v.y, moonH(v.y, v.z) - v.x, v.z), fromNode: p => V(moonH(p.x, p.z) - p.y, p.x, p.z), dirAt: v => V(v.y, -v.x, v.z), upNode: () => V(0, 1, 0), // up is straight up from the ground
       blocked: (y, z) => moonBlocked(y, z, BODY), titleAt: moonTitle, start: { y: 0, z: 9, h: 0 }, minZ: 0.2,
     };
@@ -4370,7 +4370,7 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
         const g = x => (x * w * w / 9.81).toFixed(2);
         $('fp-title').textContent = (room.titleAt ? room.titleAt(st.y, st.z) : room.title) + (st.bike ? ` · hoverbike, ${Math.round(EYE + st.alt)} m up` : '');
         $('fp-g').textContent = st.air ? 'In the air: the floor is turning under you' : `Feet ${g(rf)} g · head ${g(rh)} g`;
-        if (room.g) $('fp-g').textContent = st.air ? `In the air: ${(room.g / 9.80665).toFixed(2)} g pulls you down slowly` : `${(room.g / 9.80665).toFixed(2)} g · night on Aman`;
+        if (room.g) $('fp-g').textContent = st.air ? `In the air: ${(room.g / 9.80665).toFixed(2)} g pulls you down slowly` : `${(room.g / 9.80665).toFixed(2)} g${room.gNote ? ' · ' + room.gNote : ''}`;
         if (st.lift) { const E = cylElevs[st.lift.i], rr = CYL_R - E.h; $('fp-g').textContent = `${Math.round(E.h)} m up · ${(0.75 * rr / CYL_R).toFixed(2)} g · ${rr.toFixed(0)} m from the axis`; }
         const fv = floorVel(V(room.floorX, st.y, st.z)), vt = fv.length() > 1e-6 ? B.Vector3.Dot(dirWorld(st.walkPod, V(room.floorX, st.y, st.z)), fv.normalizeToNew()) : 0;
         $('fp-walk').textContent = (!st.air && Math.abs(vt) > 0.2) ? `${st.bike ? 'Riding' : 'Walking'} ${vt > 0 ? 'spinward' : 'antispinward'}: ${(Math.pow(Math.abs(w) * rf + vt, 2) / rf / 9.81).toFixed(2)} g` : '';
@@ -4914,10 +4914,10 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
   const scoopCycle = k => m => { const D = DIVES[k], K = scoopDock(k), show = on => mm => { mm.ship.root.setEnabled(on); };
     return [
       { from: K.c, to: K.st, dur: 10, jets: p => p < 0.12 ? ['axPos'] : p > 0.85 ? ['axNeg'] : [], status: mm => `${mm.ship.id} undocking from the helium-3 depot` },
-      { dur: 6, turn: true, face: GG_DIR0, jets: p => p < 0.2 ? ['tanPos'] : p > 0.8 ? ['tanNeg'] : [], status: mm => `${mm.ship.id} turning toward the giant` },
-      { from: K.st, to: K.far, dur: 34, ease: 'in', face: GG_DIR0, burn: () => 1, status: mm => `${mm.ship.id} burning for the giant`, onEnd: show(false) },
-      { dur: 30, status: mm => `${mm.ship.id} falling toward the giant, about two days to the cloud tops` },
-      { dur: 24, onStart: () => { D.on = true; D.p = 0; }, onEnd: () => { D.on = false; }, status: (mm, p) => { D.p = p; return `${mm.ship.id} diving through the giant's upper atmosphere, scooping: ${Math.round(p * 100)}%`; } },
+      { dur: 6, turn: true, face: GG_DIR0, jets: p => p < 0.2 ? ['tanPos'] : p > 0.8 ? ['tanNeg'] : [], status: mm => `${mm.ship.id} turning toward Ilmaren` },
+      { from: K.st, to: K.far, dur: 34, ease: 'in', face: GG_DIR0, burn: () => 1, status: mm => `${mm.ship.id} burning for Ilmaren`, onEnd: show(false) },
+      { dur: 30, status: mm => `${mm.ship.id} falling toward Ilmaren, about two days to the cloud tops` },
+      { dur: 24, onStart: () => { D.on = true; D.p = 0; }, onEnd: () => { D.on = false; }, status: (mm, p) => { D.p = p; return `${mm.ship.id} diving through Ilmaren's upper atmosphere, scooping: ${Math.round(p * 100)}%`; } },
       { dur: 30, status: mm => `${mm.ship.id} climbing back out with about 40 kg of helium-3` },
       { from: K.far, to: K.st, dur: 34, ease: 'out', face: GG_DIR0, onStart: mm => { mm.node.position.copyFrom(K.far); mm.node.rotationQuaternion = lookQuat(GG_DIR0); mm.ship.root.setEnabled(true); }, burn: p => p > 0.08 && p < 0.92 ? 1 : 0, status: mm => `${mm.ship.id} braking toward the depot, ${Math.round(B.Vector3.Distance(mm.node.position, K.st))} m to go` },
       { dur: 6, turn: true, face: GG_DIR0.scale(-1), jets: p => p < 0.2 ? ['tanPos'] : p > 0.8 ? ['tanNeg'] : [], status: mm => `${mm.ship.id} turning to face the depot's dock` },
@@ -4964,7 +4964,7 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
     foundry: { name: 'Foundry', built: true },
     icework: { name: 'Ice works and ice haulers', built: true },
     scoop: { name: 'Helium-3 depot and scoopers', built: true },
-    moonbase: { name: 'Moon base: helium-3 mine and launch pad', built: true },
+    moonbase: { name: 'Eressea base: helium-3 mine and launch pad', built: true },
   };
   const isBuilt = (...ids) => () => ids.every(id => SECTOR[id].built);
   const newMovers = [
@@ -5445,7 +5445,7 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
     }
     const pad = (v, w) => String(v).padStart(w), padE = (v, w) => String(v).padEnd(w);
     const L = [`Warptown performance report · ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`, deviceLine(), '',
-      `Startup: first frame ${(PERF.events['First frame'] / 1000).toFixed(1)} s · sky finished ${PERF.events['Sky finished'] ? (PERF.events['Sky finished'] / 1000).toFixed(1) + ' s' : 'not yet'} · gas giant ${PERF.events['Gas giant painted'] ? (PERF.events['Gas giant painted'] / 1000).toFixed(1) + ' s' : 'not yet'}`];
+      `Startup: first frame ${(PERF.events['First frame'] / 1000).toFixed(1)} s · sky finished ${PERF.events['Sky finished'] ? (PERF.events['Sky finished'] / 1000).toFixed(1) + ' s' : 'not yet'} · Ilmaren ${PERF.events['Gas giant painted'] ? (PERF.events['Gas giant painted'] / 1000).toFixed(1) + ' s' : 'not yet'}`];
     for (const [nm, ms] of PERF.phases.slice().sort((a, b) => b[1] - a[1]).slice(0, 10)) L.push(`  ${padE(nm, 46)}${pad(Math.round(ms), 6)} ms`);
     L.push('', `${padE('Scene', 34)}${pad('fps', 6)}${pad('avg ms', 8)}${pad('95%', 7)}${pad('worst', 7)}${pad('CPU', 7)}${pad('GPU', 7)}${pad('draws', 7)}${pad('meshes', 8)}${pad('tris', 8)}`);
     for (const r of rows) L.push(`${padE(r.name + r.night, 34)}${pad(f1(r.fps), 6)}${pad(f1(r.avg), 8)}${pad(f1(r.p95), 7)}${pad(f1(r.worst), 7)}${pad(f1(r.cpu), 7)}${pad(r.gpu == null ? 'n/a' : f1(r.gpu), 7)}${pad(Math.round(r.draws), 7)}${pad(r.meshes, 8)}${pad(kfmt(r.tris), 8)}`);
@@ -5484,13 +5484,13 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
     { name: 'Horsehead Nebula behind the station', fov: 0.7, pose: () => [azTo(S0, V(0.62, -0.16, 0.77).scale(1000)), 1.35, 320, V(0, 10, 0)] },
     { name: 'Mandjet: end cap, spindle dock and radiators', fov: 0.75, pose: () => { const t = CYL_C.add(V(0, 0, CYL_L / 2 + 80)); return poseFrom(t.add(V(-1800, 760, 1400)), t); } },
     { name: 'Inside the Mandjet, from the spindle (day side)', fov: 0.8, eye: () => VIEWS.cylDay.eye(), target: () => VIEWS.cylDay.target(), up: () => VIEWS.cylDay.up() },
-    { name: 'The gas giant beyond the station', fov: 0.62, pose: () => poseFrom(S0.subtract(GG_DIR.scale(240)).add(V(0, 45, 0)), S0.add(GG_DIR.scale(2000))) },
-    { name: 'Gas giant: belts, zones and storms (telephoto)', fov: 0.2, pose: () => { const e = S0.add(V(0, 600, 0)); return poseFrom(e, e.add(GG_DIR.scale(1000))); } },
+    { name: 'Ilmaren beyond the station', fov: 0.62, pose: () => poseFrom(S0.subtract(GG_DIR.scale(240)).add(V(0, 45, 0)), S0.add(GG_DIR.scale(2000))) },
+    { name: 'Ilmaren: belts, zones and storms (telephoto)', fov: 0.2, pose: () => { const e = S0.add(V(0, 600, 0)); return poseFrom(e, e.add(GG_DIR.scale(1000))); } },
     { name: 'Tunnel entrance in the second asteroid', fov: 0.7, pose: () => poseFrom(CAVE_P.add(CAVE_N.scale(150)).add(V(0, 50, 0)), CAVE_P) },
     { name: 'The foundry: mirror, smelter and radiators', fov: 0.8, pose: () => poseFrom(FOUNDRY_P.add(perpA.scale(230)).add(V(0, 90, 0)).add(toA.scale(-120)), FOUNDRY_P) },
     { name: 'The rings: the sector at their outer edge', fov: 1.1, pose: () => poseFrom(S0.add(RING_N.scale(260)).subtract(GG_DIR.scale(300)), S0.add(GG_DIR.scale(1500)).subtract(RING_N.scale(300))) },
     { name: 'The ring plane, edge-on from the rubble layer', fov: 0.9, pose: () => { const h = B.Vector3.Dot(S0.subtract(A), RING_N), e = S0.subtract(RING_N.scale(h - 6)).subtract(GG_DIR0.scale(300)); return poseFrom(e, e.add(GG_DIR0.scale(1000)).add(RING_N.scale(60))); } },
-    { name: 'Arrival: through the wormhole, the giant ahead', fov: 1.0, pose: () => { const e = W.add(S0.subtract(W).normalize().scale(220)).add(RING_N.scale(60)); return poseFrom(e, S0.add(GG_DIR0.scale(1500))); } },
+    { name: 'Arrival: through the wormhole, Ilmaren ahead', fov: 1.0, pose: () => { const e = W.add(S0.subtract(W).normalize().scale(220)).add(RING_N.scale(60)); return poseFrom(e, S0.add(GG_DIR0.scale(1500))); } },
   ];
   WT_DEBUG.shots = SHOTS;
   const nextFrame = () => new Promise(r => scene.onAfterRenderObservable.addOnce(() => r()));
@@ -6077,7 +6077,7 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
       a *= smoothG(4, 3.3, Math.abs(dx)) * smoothG(3, 2.4, Math.abs(dy)); // fades out before the patch's edge
       return [col[0], col[1], col[2], Math.min(255, a * 255)]; };
     // If any overlay (storm, cirrus) fails, the giant still paints without it, and a small red note in the corner says why
-    const overlayFail = e => { console.warn('Gas giant overlays unavailable', e); try { const d = document.createElement('div'); d.textContent = 'Gas giant overlay error: ' + ((e && e.message) || e); d.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;background:#400;color:#fdd;font:12px/1.4 monospace;padding:6px 8px;max-width:60vw;pointer-events:none'; document.body.appendChild(d); } catch (_) {} };
+    const overlayFail = e => { console.warn('Gas giant overlays unavailable', e); try { const d = document.createElement('div'); d.textContent = 'Ilmaren overlay error: ' + ((e && e.message) || e); d.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;background:#400;color:#fdd;font:12px/1.4 monospace;padding:6px 8px;max-width:60vw;pointer-events:none'; document.body.appendChild(d); } catch (_) {} };
     const paintJobs = [];
     const paintTick = () => { if (!paintJobs.length) return; const J = paintJobs[0], t0 = performance.now();
       try {
@@ -6272,7 +6272,7 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
       pi++;
     };
     const ggPainter = scene.onBeforeRenderObservable.add(ggPaintTick); WT_DEBUG.painters.push(ggPaintTick);
-  } catch (e) { console.warn('Gas giant unavailable', e); try { const d = document.createElement('div'); d.textContent = 'Gas giant error: ' + ((e && e.message) || e); d.style.cssText = 'position:fixed;left:8px;bottom:40px;z-index:99999;background:#400;color:#fdd;font:12px/1.4 monospace;padding:6px 8px;max-width:60vw;pointer-events:none'; document.body.appendChild(d); } catch (_) {} }
+  } catch (e) { console.warn('Gas giant unavailable', e); try { const d = document.createElement('div'); d.textContent = 'Ilmaren error: ' + ((e && e.message) || e); d.style.cssText = 'position:fixed;left:8px;bottom:40px;z-index:99999;background:#400;color:#fdd;font:12px/1.4 monospace;padding:6px 8px;max-width:60vw;pointer-events:none'; document.body.appendChild(d); } catch (_) {} }
   try { // the star's anamorphic streak: a thin horizontal glow through it, always level with the screen
     const sc = document.createElement('canvas'); sc.width = 256; sc.height = 16; const sg = sc.getContext('2d'), gr = sg.createLinearGradient(0, 0, 256, 0);
     gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); sg.fillStyle = gr; sg.fillRect(0, 0, 256, 16);

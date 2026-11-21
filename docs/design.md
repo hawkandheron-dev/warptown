@@ -85,7 +85,7 @@ Every jump lands in a new system with its own featured sky: a striking real nebu
 
 ## System one: the blue-green giant
 
-The game starts at the outer edge of a blue-green gas giant's rings, with the Horsehead Nebula filling part of the sky, and the wormhole you arrived through nearby. That wormhole was opened from the previous system; it isn't yours to control. System one's campaign ends when its own wormhole generator fires.
+The game starts at the outer edge of the rings of Ilmaren, a blue-green gas giant, with the Horsehead Nebula filling part of the sky, and the wormhole you arrived through nearby. That wormhole was opened from the previous system; it isn't yours to control. System one's campaign ends when its own wormhole generator fires.
 
 What existed in the build when this was written (see the README for today):
 
@@ -99,6 +99,7 @@ What existed in the build when this was written (see the README for today):
 | Ring rubble | 2,200 rocks around the sector; the asteroids are ring moonlets |
 | Economy | Rent, upkeep and trip income; a campaign mode builds the sector over about 44 game days |
 | Mothballed | The moon Aman and its space elevator; the cavern colony |
+| Names | The gas giant is Ilmaren; the airless moon in its rings' gap, with the base, is Eressea |
 
 Still to come in system one: ice haulers and helium-3 scoopers, a rebuilt foundry, the fusion reactor and generator, and probes to survey the system. A Ganymede-like moon sitting in a gap it has cleared in the rings is a planned expansion, with a surface base and tunnels.
 

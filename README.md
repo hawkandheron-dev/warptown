@@ -24,9 +24,9 @@ the Mandjet. P shows performance; F is full screen. "Capture review sheet" grabs
 - **The Mandjet:** a 4.8 km rotating cylinder habitat with farmland, trees, mills, trams, freight, elevators and robots.
 - **Industry and fuel:** the foundry; the ice works and ice haulers cutting blocks from icy moonlets; the helium-3 depot and
   scoopers diving into the giant (dive streaks show on its cloud tops).
-- **The gas giant:** a sea-green cloud deck, one blue-green storm with Great Red Spot-style flows, white cirrus streaks, a
+- **Ilmaren, the gas giant:** a sea-green cloud deck, one blue-green storm with Great Red Spot-style flows, white cirrus streaks, a
   filtered ring shadow, haze and limb darkening; the rings with a wide gap.
-- **The moon:** an airless 0.1 g moon (1,062 km radius) in the rings' gap, surfaced from NASA lunar data. Its base: modular
+- **Eressea, the moon:** an airless 0.1 g moon (1,062 km radius) in the rings' gap, surfaced from NASA lunar data. Its base: modular
   habitat, launch pad and lander, helium-3 plant, excavators and rover, solar farm, trails; walkable at 0.1 g with the giant
   filling a third of the sky.
 - **Economy and campaign:** rent, upkeep and trip pay; a campaign builds the sector piece by piece; a helium-3 stockpile.
@@ -39,7 +39,7 @@ the Mandjet. P shows performance; F is full screen. "Capture review sheet" grabs
 | `index.html` | The game |
 | `CLAUDE.md` | Working notes for Claude Code |
 | `docs/design.md` | The game design (premise, wormhole rules, fuel, systems, endgame, build order) |
-| `docs/roadmap.md` | The next project: travel between the sector and the moon |
+| `docs/roadmap.md` | The next project: travel between the sector and Eressea |
 | `docs/architecture.md` | How `index.html` is organised, and lessons learned about the renderer |
 | `docs/prompts.md` | Starting prompts for Claude Code and for a new claude.ai chat |
 | `tools/check.py` | Syntax and data-block check (needs Node.js) |
