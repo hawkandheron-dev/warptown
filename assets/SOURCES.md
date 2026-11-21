@@ -13,3 +13,17 @@ they can be rebuilt or reused. Raw downloads are large and are not in the repo; 
 | Gym and hospital models | Low Poly Gym and Hospital packs by reodesuxz | See pack licence | Tether habitat gym and clinic |
 | Furniture, kitchen, food | Kenney (kenney.nl), KayKit by Kay Lousberg | CC0 | Library, dining hall, galley |
 | Trees | Textured Stylized Trees by Quaternius | CC0 | The Mandjet |
+
+## The asset library (`assets/library/`, not in the game yet)
+
+A stock of open-licence assets to draw on; see `assets/library/README.md` for what's there, the per-asset list in
+`assets/library/manifest.json`, and how to fetch or rebuild it. When something from it goes into `index.html`, add a row above
+and a line in the About section.
+
+| Asset | Source | Licence / credit |
+| --- | --- | --- |
+| Moon regolith textures and moon rocks; metal, interior and prop textures; props, lamps, pipes, plants | Poly Haven (polyhaven.com) | CC0 |
+| Spacecraft, metal, interior and overlay textures | ambientCG (ambientcg.com) | CC0 |
+| Spacesuits (EMU, Z2), astronaut, helmet, RASSOR, Space Exploration Vehicle, Robonaut 2, Apollo LM, Viking, habitat demo unit, DSN dish, Canadarm, EVA tools | NASA 3D Resources (github.com/nasa/NASA-3D-Resources), simplified | NASA media guidelines: credit NASA; no NASA insignia or implied endorsement |
+| 27 people and 48 animation clips | Microsoft Rocketbox Avatar Library (github.com/microsoft/Microsoft-Rocketbox), converted to GLB | MIT: "Copyright (c) 2020 Microsoft" (licence in `assets/library/characters/rocketbox/LICENSE.md`) |
+| Moon elevation (LOLA, 16 ppd) and colour (LROC, 8K) | NASA Scientific Visualization Studio, CGI Moon Kit (https://svs.gsfc.nasa.gov/4720) | NASA media; credit NASA SVS |
