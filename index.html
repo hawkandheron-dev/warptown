@@ -4490,6 +4490,7 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
       get on() { return st.on; },
       get room() { return room; },
       get pos() { return { y: st.y, z: st.z, bike: st.bike, alt: st.alt }; },
+      look(h, pitch) { st.h = h; st.pitch = Math.max(-1.45, Math.min(1.45, pitch)); }, // set where a walker looks (used by the screenshot harness)
       place(y, z, h = 0) { Object.assign(st, { y, z, h, air: null, ride: null, hudT: 1 }); update(0); },
       update,
       enter(which = 'deck') {
@@ -5492,7 +5493,7 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
     { name: 'The ring plane, edge-on from the rubble layer', fov: 0.9, pose: () => { const h = B.Vector3.Dot(S0.subtract(A), RING_N), e = S0.subtract(RING_N.scale(h - 6)).subtract(GG_DIR0.scale(300)); return poseFrom(e, e.add(GG_DIR0.scale(1000)).add(RING_N.scale(60))); } },
     { name: 'Arrival: through the wormhole, Ilmaren ahead', fov: 1.0, pose: () => { const e = W.add(S0.subtract(W).normalize().scale(220)).add(RING_N.scale(60)); return poseFrom(e, S0.add(GG_DIR0.scale(1500))); } },
   ];
-  WT_DEBUG.shots = SHOTS;
+  WT_DEBUG.shots = SHOTS; WT_DEBUG.fp = fp;
   const nextFrame = () => new Promise(r => scene.onAfterRenderObservable.addOnce(() => r()));
   const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
   let sheetCanvas = null;
