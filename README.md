@@ -27,7 +27,7 @@ the Mandjet. P shows performance; F is full screen. "Capture review sheet" grabs
 - **Ilmaren, the gas giant:** a sea-green cloud deck, one blue-green storm with Great Red Spot-style flows, white cirrus streaks, a
   filtered ring shadow, haze and limb darkening; the rings with a wide gap.
 - **Eressea, the moon:** an airless 0.1 g moon (1,062 km radius) in the rings' gap, surfaced from NASA lunar data. Its base: modular
-  habitat, launch pad and lander, helium-3 plant, excavators and rover, solar farm, trails, scanned boulders, dust patches and vehicle tracks; a study (a library) in the shielded south module, walkable through the airlock; walkable at 0.1 g with the giant
+  habitat, launch pad and lander, helium-3 plant, excavators and rover, solar farm, trails, scanned boulders, dust patches and vehicle tracks; a study dome (a library under a geodesic glass roof of hexagonal panels, with Ilmaren overhead), walkable through its airlock; walkable at 0.1 g with the giant
   filling a third of the sky.
 - **Economy and campaign:** rent, upkeep and trip pay; a campaign builds the sector piece by piece; a helium-3 stockpile.
 - **Mothballed:** the hazy moon Aman with its space elevator, and the cavern colony (code kept, switched off).

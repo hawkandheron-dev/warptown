@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Embed the textures for the study on Eressea (window.WT_STUDY) from the asset library:
+"""Embed the textures for the study dome on Eressea (window.WT_STUDY) from the asset library:
 
     python3 tools/bake_study_textures.py      (from the repo root; needs Pillow and numpy)
 
 carpet       ambientCG Carpet012 (CC0): colour and normal 512 px (a 1.5 m tile in the page)
-ceiling      ambientCG OfficeCeiling005 (CC0): colour 1024 px (a 1.2 m tile)
-panel        ambientCG Wood084A (CC0): dark walnut boards for the walls, colour 1024 px, normal 512 px
+panel        ambientCG Wood084A (CC0): dark walnut boards, for the floor and the knee wall's panelling; colour 1024 px, normal 512 px
 
 The library holds them at 2K (assets/library/textures; fetch with tools/fetch_library.py). Writes or replaces
 <script>window.WT_STUDY = {...};</script> after the WT_MOONROCKS block.
@@ -22,9 +21,8 @@ def jpg(path, size, q):
 
 def main():
     d = {'carpet': jpg(f'{LIB}/Carpet012/Carpet012_color.jpg', 512, 82), 'carpetNormal': jpg(f'{LIB}/Carpet012/Carpet012_normal.jpg', 512, 85),
-         'ceiling': jpg(f'{LIB}/OfficeCeiling005/OfficeCeiling005_color.jpg', 1024, 82),
          'panel': jpg(f'{LIB}/Wood084A/Wood084A_color.jpg', 1024, 82), 'panelNormal': jpg(f'{LIB}/Wood084A/Wood084A_normal.jpg', 512, 85)}
-    line = '<script>window.WT_STUDY = { ' + ', '.join(f'{k}: "{v}"' for k, v in d.items()) + ' }; /* the study on Eressea: ambientCG Carpet012, OfficeCeiling005 and Wood084A (CC0), built by tools/bake_study_textures.py */</script>'
+    line = '<script>window.WT_STUDY = { ' + ', '.join(f'{k}: "{v}"' for k, v in d.items()) + ' }; /* the study dome on Eressea: ambientCG Carpet012 and Wood084A (CC0), built by tools/bake_study_textures.py */</script>'
     p = os.path.join(ROOT, 'index.html'); s = open(p, encoding='utf-8').read()
     s, n = re.subn(r'<script>window\.WT_STUDY = .*?</script>', lambda m: line, s, count=1, flags=re.S)
     if not n:

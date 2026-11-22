@@ -29,9 +29,10 @@ parent the camera to the drum).
 
 ## Later (requested, not yet scheduled)
 
-- **A library / study in a habitat on Eressea:** well furnished and well textured. First version done (Nov 2026): the south
-  module, walnut panelling, carpet, shelves, reading corner, reading table, desk under a map of Eressea. Next: better armchairs
-  (Poly Haven's scanned armchair), varied shelves, a person reading. Candidates in `assets/library/`: the leathers,
+- **A library / study in a habitat on Eressea:** well furnished and well textured. Done (Nov 2026) as the study dome: a geodesic
+  glass roof of hexagonal panels (and pentagons) over a walnut floor, low bookcases round the knee wall, a reading circle facing
+  Ilmaren, a desk, a reading table, plants and lamps. Next: better armchairs (Poly Haven's scanned armchair), varied shelves, a
+  person reading, and the map of Eressea back on a wall (it hung in the first version, in the south module). Candidates in `assets/library/`: the leathers,
   carpet and acoustic foam; Poly Haven's armchair and desk lamp; a Rocketbox character reading at a desk (the seated and desk clips).
   The furniture models already in the page (Kenney, KayKit, MegaKit) can fill the shelves.
 - **People:** a few Rocketbox crew in the dining hall and around the base, each re-converted at 512 px textures to fit the budget.
