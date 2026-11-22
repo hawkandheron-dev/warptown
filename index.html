@@ -6317,6 +6317,13 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
     const DECK_COL = [102, 255, 209];
     const litS = (la, lo) => { const nl = Math.cos(la) * Math.cos(lo) * sLocal[0] + Math.sin(la) * sLocal[1] + Math.cos(la) * Math.sin(lo) * sLocal[2]; return smoothG(-0.06, 0.3, nl) * (0.62 + 0.38 * Math.sqrt(Math.max(0, nl))); };
     const shade = (la, lo, c) => { const s = litS(la, lo); return c.map(v => v * s); };
+    // Tonal look (Matt's call): the storm and the cloud streaks are drawn in the deck's own green, a shade lighter or darker, and
+    // partly see-through so the deck shows through them like a haze, rather than a blue storm with white clouds. Set false for the
+    // old palette. tone(t): t = -1 is about 22% darker than the deck, t = +1 a quarter of the way to white (its green is already full).
+    const ILM_TONAL = true;
+    const tone = t => t < 0 ? DECK_COL.map(v => v * (1 + 0.22 * t)) : DECK_COL.map(v => v + (255 - v) * 0.25 * t);
+    const stormTonal = (S, la, lo) => { const p = stormPx(S, la, lo); if (!(p[3] > 0)) return p; const L = 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]; // the storm's own light and dark (its lanes about 70, its pale filaments about 190)
+      return [...shade(la, lo, tone(Math.max(-1, Math.min(1, (L - 115) / 60)))), p[3] * 0.8]; };
     try { const D = makePatch('ggCloudDeck', -72 * D2R, 72 * D2R, -190 * D2R, -18 * D2R, 1836, 1152, (la, lo) => [...shade(la, lo, DECK_COL), 255 * deckA(la, lo, SUPER[0])], 1.010, 1, deckMat);
       D.noRingshine = true; stormPatches.push(D); } catch (e) { overlayFail(e); }
     // The rings' shadow, as a high-resolution patch over the face (about 0.035° a pixel, five times finer than the old whole-
@@ -6369,11 +6376,11 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
     let moonReady = false;
     if (window.WT_MOON_TEX) { const t = new B.Texture(window.WT_MOON_TEX, scene, false, true, B.Texture.TRILINEAR_SAMPLINGMODE, () => { moonReady = true; }); t.anisotropicFilteringLevel = 8; t.wrapU = B.Texture.WRAP_ADDRESSMODE; moonM.albedoTexture = t; }
     try { SUPER.forEach((S, k) => { const hl = 4 * S.a / Math.cos(S.la), hb = 3 * S.b, W = S.W || 1024;
-      stormPatches.push(makePatch('ggStormPatch' + k, S.la - hb, S.la + hb, S.lo - hl, S.lo + hl, W, Math.max(128, Math.round(W * (6 * S.b) / (8 * S.a))), (la, lo) => stormPx(S, la, lo), 1.0095, 2)); }); } catch (e) { overlayFail(e); }
+      stormPatches.push(makePatch('ggStormPatch' + k, S.la - hb, S.la + hb, S.lo - hl, S.lo + hl, W, Math.max(128, Math.round(W * (6 * S.b) / (8 * S.a))), ILM_TONAL ? (la, lo) => stormTonal(S, la, lo) : (la, lo) => stormPx(S, la, lo), 1.0095, 2, ILM_TONAL ? deckMat : undefined)); }); } catch (e) { overlayFail(e); }
     // The grey cloud streaks (the storm's ragged edge cloud, its plume streaming downwind and a small cloud nearby, and the cirrus
     // bands below) are painted grey in the deck's own material, so they shade exactly as the deck does: always a little darker
     // than it, from full sun into twilight, never brighter on the shady side.
-    const CLOUD_TINT = [255, 255, 255]; // white: brighter than the blue-green deck in sun, and like it, dimming into the shade
+    const CLOUD_TINT = ILM_TONAL ? tone(0.7) : [255, 255, 255], CLOUD_A = ILM_TONAL ? 0.6 : 1.3; // tonal: a paler green, thinner; or white: brighter than the blue-green deck in sun, and like it, dimming into the shade
     const stormCloud = (S, la, lo) => { let dl = lo - S.lo; dl -= 2 * Math.PI * Math.round(dl / (2 * Math.PI)); const dx = dl * Math.cos(S.la) / S.a, dy = (la - S.la) / S.b;
       const r0 = Math.hypot(dx, dy), sw = 1.6 * Math.exp(-r0 * r0 * 0.8), cs = Math.cos(sw), sn = Math.sin(sw); let ux = dx * cs - dy * sn, uy = dx * sn + dy * cs; // the same swirl and warp as the storm
       const w1 = fbm3(ux * 1.6, uy * 1.6, S.seed, 901, 4) - 0.5, w2 = fbm3(ux * 1.6 + 5.2, uy * 1.6, S.seed, 902, 4) - 0.5; ux += w1 * 0.55; uy += w2 * 0.55;
@@ -6383,7 +6390,7 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
       const fil = 1 - Math.abs(2 * fbm3(ux * 2.2, uy * 9, S.seed + 7, 904, 4) - 1);
       return Math.max(Math.min(1, cl * Math.pow(fil, 2.2) * 1.6), cb * (0.6 + fil * 0.4)) * smoothG(4, 3.3, Math.abs(dx)) * smoothG(3, 2.4, Math.abs(dy)); };
     try { SUPER.forEach((S, k) => { const hl = 4 * S.a / Math.cos(S.la), hb = 3 * S.b, W = S.W || 1024;
-      const P = makePatch('ggStormCloud' + k, S.la - hb, S.la + hb, S.lo - hl, S.lo + hl, W, Math.max(128, Math.round(W * (6 * S.b) / (8 * S.a))), (la, lo) => [...shade(la, lo, CLOUD_TINT), Math.min(255, 255 * 1.3 * stormCloud(S, la, lo))], 1.0102, 3, deckMat);
+      const P = makePatch('ggStormCloud' + k, S.la - hb, S.la + hb, S.lo - hl, S.lo + hl, W, Math.max(128, Math.round(W * (6 * S.b) / (8 * S.a))), (la, lo) => [...shade(la, lo, CLOUD_TINT), Math.min(255, 255 * CLOUD_A * stormCloud(S, la, lo))], 1.0102, 3, deckMat);
       P.noRingshine = true; stormPatches.push(P); }); } catch (e) { overlayFail(e); }
     // Neptune-style cirrus: crisp, bright, lens-shaped streaks running along a latitude, scattered in clumps along four bands
     // north of the equator (the first runs past the storm), with a fine grain along their length, frayed edges and a faint wisp
@@ -6408,7 +6415,7 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
       return Math.max(0, Math.min(1, v)); };
     try { CIRRUS.forEach((Bd, k) => { Bd.lo0 = -190 * D2R; Bd.lo1 = -22 * D2R; // the face you can see, limb to limb
       const P = makePatch('ggCirrus' + k, Bd.la - 2.4 * Bd.hw, Bd.la + 2.4 * Bd.hw, Bd.lo0, Bd.lo1, 3072, 256,
-        (la, lo) => [...shade(la, lo, CLOUD_TINT), Math.min(255, 255 * 1.3 * streakAt(Bd, la, lo) * smoothG(0, 0.12, lo - Bd.lo0) * smoothG(0, 0.12, Bd.lo1 - lo))], 1.0104, 3, deckMat);
+        (la, lo) => [...shade(la, lo, CLOUD_TINT), Math.min(255, 255 * CLOUD_A * streakAt(Bd, la, lo) * smoothG(0, 0.12, lo - Bd.lo0) * smoothG(0, 0.12, Bd.lo1 - lo))], 1.0104, 3, deckMat);
       P.noRingshine = true; stormPatches.push(P); }); } catch (e) { overlayFail(e); }
     // The layers sit 1% of the radius clear of the cloud tops (any closer and the depth buffer can't tell them apart: from the
     // moon, or walking with a 20 cm near plane, the planet showed through in patches), write no depth, and draw in a fixed order: storm, cirrus, ring shadow, limb darkening, haze.
