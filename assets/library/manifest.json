@@ -56,6 +56,7 @@
     {"src": "ambientcg", "id": "AcousticFoam001", "res": "2K", "for": "sound-damping wall foam (labs, comms)"},
     {"src": "ambientcg", "id": "OfficeCeiling005", "res": "2K", "for": "ceiling panels"},
     {"src": "ambientcg", "id": "Carpet012", "res": "2K", "for": "dark carpet (quarters, library)"},
+    {"src": "ambientcg", "id": "Wood084A", "res": "2K", "for": "dark walnut panelling (the study on Eressea)"},
     {"src": "ambientcg", "id": "Leather026", "res": "2K", "for": "black seat leather"},
     {"src": "ambientcg", "id": "Leather034B", "res": "2K", "for": "quilted seat padding"},
     {"src": "ambientcg", "id": "Pipe002", "res": "2K", "for": "pipe surface"},
