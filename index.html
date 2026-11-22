@@ -4236,13 +4236,13 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
       assemble(k => k.inFrame(V(0, 0, 0), null, () => {
         for (const [p, q] of edges.values()) k.seg(W(p), W(q), 0.11, 0.11, 6, 'frame');
         k.ring(V(cx, F + K, cz), Y, 2 * RW, 0.32, 'frame', 64);
-        k.seg(V(cx, moonH(cx, cz) - 0.6, cz), V(cx, F - 0.02, cz), 2 * RW + 0.8, 2 * RW + 0.8, 48, 'frame'); // the plinth the dome stands on
+        k.seg(V(cx, moonH(cx, cz) - 0.6, cz), V(cx, F - 0.12, cz), 2 * RW + 0.8, 2 * RW + 0.8, 48, 'frame'); // the plinth the dome stands on, its top well under the floor: the base sits 30 km from the world's origin, where the GPU's 32-bit maths rounds each vertex by millimetres, and at 2 cm apart the floor and plinth flickered through each other in wedges
         const vc = V(cx, F, cz).add(d.scale(RW + 1.25)); k.box(vc.add(V(0, 1.35, 0)), 2.6, 2.7, 2.6, 'mli', side, d); // the vestibule, with its outer door
       }), rng(6341)).meshes.forEach(m => put(m, false));
       // the knee wall: a ring of panelling inside (walnut) and hull outside, open at the door
       { const mk = (name, r, inward, mat) => { const P = [], N = [], U = [], I = [], n = 72, a0 = doorA + gap, a1 = doorA + 2 * Math.PI - gap;
           for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, c = Math.cos(a), sn = Math.sin(a);
-            for (const y of [F, F + K]) { P.push(cx + c * r, y, cz + sn * r); N.push(inward ? -c : c, 0, inward ? -sn : sn); U.push(r * (a - a0) / 2.4, (y - F) / 0.9); } }
+            for (const y of [F - 0.15, F + K]) { P.push(cx + c * r, y, cz + sn * r); N.push(inward ? -c : c, 0, inward ? -sn : sn); U.push(r * (a - a0) / 2.4, (y - F) / 0.9); } }
           for (let i = 0; i < n; i++) { const a = i * 2, b = a + 1, c = a + 2, e = a + 3; I.push(a, b, c, b, e, c); }
           const m = new B.Mesh(name, scene), vd = new B.VertexData(); vd.positions = P; vd.normals = N; vd.uvs = U; vd.indices = I; vd.applyToMesh(m); m.material = mat; return m; };
         const pm = stdMat('domePanels', new B.Color3(0.95, 0.92, 0.9)); pm.backFaceCulling = false; if (SD && SD.panel) { pm.diffuseTexture = tex(SD.panel, 1, 1); pm.bumpTexture = tex(SD.panelNormal, 1, 1); pm.bumpTexture.level = 0.5; } else pm.diffuseColor = new B.Color3(0.42, 0.29, 0.18);
@@ -4250,7 +4250,7 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
         // the floor: walnut boards, and a carpet circle in the middle
         const fl = B.MeshBuilder.CreateDisc('domeFloor', { radius: RW, tessellation: 72 }, scene); fl.rotation.x = Math.PI / 2; fl.position.set(cx, F, cz);
         const fm = stdMat('domeFloorMat', new B.Color3(0.9, 0.88, 0.86)); if (SD && SD.panel) { fm.diffuseTexture = tex(SD.panel, 2 * RW / 2.4, 2 * RW / 2.4); fm.bumpTexture = tex(SD.panelNormal, 2 * RW / 2.4, 2 * RW / 2.4); fm.bumpTexture.level = 0.4; } fl.material = fm; put(fl, true);
-        const cp = B.MeshBuilder.CreateDisc('domeCarpet', { radius: 2.7, tessellation: 64 }, scene); cp.rotation.x = Math.PI / 2; cp.position.set(cx, F + 0.012, cz);
+        const cp = B.MeshBuilder.CreateDisc('domeCarpet', { radius: 2.7, tessellation: 64 }, scene); cp.rotation.x = Math.PI / 2; cp.position.set(cx, F + 0.03, cz); // 3 cm proud of the boards (see the plinth's note)
         const cm = stdMat('domeCarpetMat', new B.Color3(0.9, 0.9, 0.9)); if (SD) { cm.diffuseTexture = tex(SD.carpet, 5.4 / 1.5, 5.4 / 1.5); cm.bumpTexture = tex(SD.carpetNormal, 5.4 / 1.5, 5.4 / 1.5); cm.bumpTexture.level = 0.6; } cp.material = cm; put(cp, true); }
       // Low bookcases round the knee wall: 1.25 m bays, 1.0 m high, books on two shelves, a walnut top; none at the door
       { const books = [], tops = [], rB = RW - 0.24, nB = Math.floor(2 * Math.PI * rB / 1.3);
@@ -4276,7 +4276,10 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
         add('readingTable', 0.6, -4.3, gl.x, gl.z, 0, 0.8); add('chairLeather', 0.6 + 0.62, -4.3, ...fromG, 0, 1, false); add('chairLeather', 0.6 - 0.62, -4.3, ...toG, 0, 1, false);
         add('lampRoundTable', 0.6, -4.0, 1, 0, 0.6, 0.8, false); add('books', 0.5, -4.55, 0.3, 1, 0.6, 1, false);
         // plants round the edge
-        for (const [al, ac] of [[2.6, 5.0], [-4.6, 3.6], [-5.2, -2.4], [3.4, -5.2]]) add('pottedPlant', al, ac, 0.3, 1, 0, 1.1);
+        for (let [al, ac] of [[2.6, 5.0], [-4.6, 3.6], [-5.2, -2.4], [3.4, -5.2]]) { // keep the doorway clear: a plant there stood where you arrive, so you couldn't take a step
+          const ox = gl.x * al + gs.x * ac, oz = gl.z * al + gs.z * ac, r = Math.hypot(ox, oz); let da = Math.atan2(oz, ox) - doorA; da = Math.atan2(Math.sin(da), Math.cos(da));
+          if (Math.abs(da) < 0.6) { const a = doorA + (da < 0 ? -0.6 : 0.6), nx = Math.cos(a) * r, nz = Math.sin(a) * r; al = nx * gl.x + nz * gl.z; ac = nx * gs.x + nz * gs.z; }
+          add('pottedPlant', al, ac, 0.3, 1, 0, 1.1); }
         add('plantSmall1', 4.55, -0.85, 1, 0, 0.77, 1, false);
         // the inner door, on the knee wall's opening, facing in
         { const p = V(cx, F, cz).add(d.scale(RW - 0.02)), yaw = Math.atan2(-d.x, -d.z);
@@ -6148,6 +6151,16 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
     const be = skyBakeEyeAt(e); if (skyEye.rebake && (!SKY.bakeEye || skyMoved(SKY.bakeEye, be))) { SKY.bakeEye = be.clone(); skyEye.rebake(be.scale(SKY_K0)); } });
   const skyAt = (cp, m) => { m.position.copyFrom(cp).addInPlace(SKY.off); m.scaling.setAll(SKY.scale); }; // a sky body centred on the giant
   WT_DEBUG.sky = SKY;
+  // The sky (rendering group 0) draws with its own near plane. Walking uses a 5 cm one, and with that the depth buffer can't
+  // separate Ilmaren's cloud layers (1% of its radius apart, a few km of sky away) from its sphere: on real GPUs the sphere broke
+  // through them in dark flakes. Nothing in the sky is within a metre, and depth is cleared before the scene draws, so a 1 m near
+  // plane for the sky alone costs nothing and makes its depth 20 times finer.
+  { const SKY_NEAR = 1; let n0 = 0;
+    scene.onBeforeRenderingGroupObservable.add(g => { const c = g.camera || scene.activeCamera; if (g.renderingGroupId !== 0 || !c || c.minZ >= SKY_NEAR) return;
+      n0 = c.minZ; c.minZ = SKY_NEAR; scene.setTransformMatrix(c.getViewMatrix(), c.getProjectionMatrix(true)); });
+    scene.onAfterRenderingGroupObservable.add(g => { const c = g.camera || scene.activeCamera; if (g.renderingGroupId !== 0 || !n0 || !c) return;
+      c.minZ = n0; n0 = 0; scene.setTransformMatrix(c.getViewMatrix(), c.getProjectionMatrix(true)); });
+    WT_DEBUG.skyNear = () => SKY_NEAR; }
   const ringDensAt = t => { // how dense the rings are across their width, t = 0 at the inner edge to 1 at the outer
   let dens = 0.55 + 0.35 * (fbm3(t * 40, 1.5, 2.5, 611, 4) - 0.5) * 2 + 0.12 * Math.sin(t * 900) * (fbm3(t * 9, 3, 1, 613, 2) - 0.3);
   if (t < 0.22) dens *= 0.28 + t;                                  // faint inner ring
