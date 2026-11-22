@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dreamscapes</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #0b0a10; overflow: hidden; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #eee; }
+  canvas { width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+  #hud { position: fixed; left: 16px; top: 12px; pointer-events: none; text-shadow: 0 1px 3px #000; }
+  #hud h1 { font-size: 15px; margin: 0; font-weight: 600; letter-spacing: .04em; }
+  #hud .sub { opacity: .7; font-size: 12px; max-width: 70vw; }
+  #facing { position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); pointer-events: none; text-shadow: 0 1px 4px #000; font-size: 15px; text-align: center; white-space: nowrap; }
+  #facing small { display: block; opacity: .7; font-size: 12px; }
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 6px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); overflow-x: auto; background: linear-gradient(transparent, #0009); }
+  #bar button { flex: none; background: #ffffff1a; border: 1px solid #ffffff33; color: #fff; border-radius: 16px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  #bar button.on { background: #ffffff44; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; font-size: 14px; opacity: .7; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="loading">Building the rotunda…</div>
+<div id="hud"><h1>Dreamscapes</h1><div class="sub">Palace of Fine Arts rotunda, placeholder. Drag to look; WASD / arrows, or drag on the left half of a touch screen, to walk.</div></div>
+<div id="facing"></div>
+<div id="bar">
+  <button data-view="centre">Centre</button>
+  <button data-view="arch">Eressea arch</button>
+  <button data-view="desk">Eressea desk</button>
+  <button data-view="back">Looking back</button>
+  <button data-view="dome">Dome</button>
+  <button data-view="across">Across</button>
+  <button data-view="sahara">Sahara desk</button>
+  <button data-view="everest">Everest desk</button>
+  <button id="drift">Drift</button>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs@8.0.0/babylon.js"></script>
+<script>
+(async function main() {
+'use strict';
+/* ---------- Dimensions ----------
+   The real rotunda (Bernard Maybeck, 1915) is an open octagon: eight piers carrying a dome about 49 m (162 ft) above the floor,
+   about 49 m (160 ft) across overall. Published figures stop there, so the parts below are proportioned by eye from photos and
+   should be checked against the CC BY photogrammetry scan (Azad Balabanian, Sketchfab) once it's downloaded. Units: metres. */
+const N = 8, STEP = Math.PI / 4, CI = 1 / Math.cos(Math.PI / 8);   // CI: apothem → circumradius for an octagon
+const A = 16;          // centre to the inner face of each wall
+const T = 3;           // wall thickness
+const H = 24;          // top of the walls, where the entablature starts
+const R_OPEN = 5.2;    // half-width of each arch opening
+const S_OPEN = 13;     // height where the arch starts to curve (apex at 18.2 m)
+const ENT = 2.6, DRUM = 3; // entablature and drum heights
+const Y_DOME = H + ENT + DRUM, R_DOME = A - 0.4;  // dome springs at 29.6 m; inner apex 45.2 m, outer about 49 m
+const PORCH = 7, PORCH_W = 6; // each porch: 7 m deep, 12 m wide, beyond the outer face of its arch
+const EYE = 1.65;
+
+const sideN = k => new BABYLON.Vector3(Math.sin(k * STEP), 0, Math.cos(k * STEP));   // outward normal of side k
+const sideT = k => new BABYLON.Vector3(Math.cos(k * STEP), 0, -Math.sin(k * STEP));  // along side k
+// Local side frame (x along the side, y up, z outward) to world
+const toW = (k, x, y, z) => { const n = sideN(k), t = sideT(k); return [t.x * x + n.x * z, y, t.z * x + n.z * z]; };
+const dirAt = (k, azDeg, elDeg) => { // a direction seen through arch k: azimuth right of the arch's centre line, elevation above horizon
+  const a = k * STEP + azDeg * Math.PI / 180, e = elDeg * Math.PI / 180;
+  return new BABYLON.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
+};
+
+/* ---------- Engine and scene ---------- */
+const canvas = document.getElementById('c');
+const engine = new BABYLON.Engine(canvas, true, { stencil: true, preserveDrawingBuffer: true, antialias: true });
+engine.useReverseDepthBuffer = true;   // a 5 cm near plane and 15 km sky need the precision
+const scene = new BABYLON.Scene(engine);
+scene.clearColor = new BABYLON.Color4(0, 0, 0, 1);
+scene.skipPointerMovePicking = true;
+const camera = new BABYLON.FreeCamera('cam', new BABYLON.Vector3(0, EYE, -6), scene);
+camera.minZ = 0.05; camera.maxZ = 40000; camera.fov = 1.05;
+camera.rotation.set(-0.05, 0, 0);
+
+/* How the arches work. Every world sits in the same coordinates as the rotunda, and is drawn only where its arch is on screen:
+   group 0  what's around you (the rotunda; on a porch, also that porch's world)
+   group 1  invisible arch-shaped masks write their arch's number into the stencil buffer (depth-tested, so pillars hide them)
+   group 2  depth cleared, stencil kept: each other world draws only where the stencil holds its number */
+scene.setRenderingAutoClearDepthStencil(1, false, false, false);
+scene.setRenderingAutoClearDepthStencil(2, true, true, false);
+
+/* ---------- Noise (JS, for terrain) ---------- */
+const fract = x => x - Math.floor(x);
+const hash2 = (x, y) => fract(Math.sin(x * 127.1 + y * 311.7) * 43758.5453);
+function vnoise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function fbm(x, y, o = 5) { let s = 0, a = 0.5, f = 1; for (let i = 0; i < o; i++) { s += a * vnoise(x * f + i * 17.3, y * f - i * 9.1); f *= 2.03; a *= 0.5; } return s / (1 - Math.pow(0.5, o)); }
+const ridged = (x, y, o = 5) => { let s = 0, a = 0.5, f = 1; for (let i = 0; i < o; i++) { s += a * (1 - Math.abs(2 * vnoise(x * f + i * 31.7, y * f + i * 7.7) - 1)); f *= 2.1; a *= 0.5; } return s / (1 - Math.pow(0.5, o)); };
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+
+/* ---------- Shaders ---------- */
+const GLSL_NOISE = `
+float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float vnoise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float fbm(vec3 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * vnoise(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return s / 0.96875; }
+`;
+const S = BABYLON.Effect.ShadersStore;
+
+// The rotunda: plaster-and-stone with light spilling in from each arch's world (8 soft lights placed just outside the arches)
+S.rotVertexShader = `precision highp float; attribute vec3 position; attribute vec3 normal; uniform mat4 world, viewProjection;
+varying vec3 vP; varying vec3 vN; void main(){ vec4 w = world * vec4(position, 1.0); vP = w.xyz; vN = mat3(world) * normal; gl_Position = viewProjection * w; }`;
+S.rotFragmentShader = `precision highp float; varying vec3 vP; varying vec3 vN;
+uniform vec3 cam, base, amb; uniform float kind; uniform vec3 archPos[8]; uniform vec3 archCol[8]; uniform vec3 archN[8];
+${GLSL_NOISE}
+void main(){
+  vec3 n = normalize(vN); if (dot(n, cam - vP) < 0.0) n = -n;   // two-sided: light the face we're looking at
+  vec3 alb = base * (0.86 + 0.24 * fbm(vP * 0.7)) * (0.94 + 0.08 * fbm(vP * 6.0));
+  if (kind > 0.5 && kind < 1.5) {          // floor: concentric bands and radial joints in two stones
+    float r = length(vP.xz), a = atan(vP.z, vP.x);
+    float band = step(0.5, fract(r / 3.0 + 0.25));
+    alb = mix(base * vec3(0.78, 0.74, 0.70), base, band) * (0.9 + 0.18 * fbm(vP * 1.3));
+    alb *= mix(0.75, 1.0, smoothstep(0.004, 0.02, min(0.5 - abs(fract(r / 1.5) - 0.5), 0.5 - abs(fract(a * 48.0 / 6.2832) - 0.5))));
+  }
+  float occl = 1.0;
+  if (kind > 1.5) {                        // dome: coffers in rings, darker recesses, a pale oculus-like crown
+    vec3 d = normalize(vP - vec3(0.0, ${Y_DOME.toFixed(2)}, 0.0));
+    float lat = asin(clamp(d.y, -1.0, 1.0)), lon = atan(d.z, d.x);
+    float u = fract(lon * 24.0 / 6.2832), v = fract(lat / 1.5708 * 8.0);
+    float e = min(min(u, 1.0 - u), min(v, 1.0 - v));
+    float cof = smoothstep(0.06, 0.16, e) * step(lat, 1.18);
+    alb *= mix(1.0, 0.62, cof); occl = mix(1.0, 0.8, cof);
+    alb = mix(alb, base * 1.08, smoothstep(1.2, 1.4, lat));
+  }
+  vec3 L = amb * (0.55 + 0.45 * n.y) * occl;
+  for (int i = 0; i < 8; i++) {
+    vec3 dv = archPos[i] - vP; float dist = length(dv); vec3 l = dv / dist;
+    float spread = 0.25 + 0.75 * max(0.0, dot(-l, archN[i]));         // brightest straight in through the arch
+    L += archCol[i] * max(0.0, dot(n, l)) * spread / (1.0 + dist * dist / 260.0);
+  }
+  vec3 c = alb * L; c = c / (1.0 + 0.35 * c);
+  gl_FragColor = vec4(c, 1.0);
+}`;
+
+// Invisible masks: write the stencil only
+S.maskVertexShader = `precision highp float; attribute vec3 position; uniform mat4 worldViewProjection; void main(){ gl_Position = worldViewProjection * vec4(position, 1.0); }`;
+S.maskFragmentShader = `precision highp float; void main(){ gl_FragColor = vec4(1.0); }`;
+
+// Terrain: colour and light baked per vertex (the eye barely moves, so the haze can be baked too)
+S.vcolVertexShader = `precision highp float; attribute vec3 position; attribute vec4 color; uniform mat4 worldViewProjection; varying vec3 vC;
+void main(){ vC = color.rgb; gl_Position = worldViewProjection * vec4(position, 1.0); }`;
+S.vcolFragmentShader = `precision highp float; varying vec3 vC; void main(){ gl_FragColor = vec4(vC, 1.0); }`;
+
+// Props (porch, furniture, boulders): Lambert from the world's sun plus sky light; vertex alpha < 1 means self-lit (lamp shades)
+S.litVertexShader = `precision highp float; attribute vec3 position; attribute vec3 normal; attribute vec4 color; uniform mat4 world, viewProjection;
+varying vec3 vP; varying vec3 vN; varying vec4 vC; void main(){ vec4 w = world * vec4(position, 1.0); vP = w.xyz; vN = mat3(world) * normal; vC = color; gl_Position = viewProjection * w; }`;
+S.litFragmentShader = `precision highp float; varying vec3 vP; varying vec3 vN; varying vec4 vC;
+uniform vec3 cam, sunDir, sunCol, amb, lamp; ${GLSL_NOISE}
+void main(){ vec3 n = normalize(vN); if (dot(n, cam - vP) < 0.0) n = -n;
+  vec3 alb = vC.rgb * (0.9 + 0.2 * fbm(vP * 3.0));
+  vec3 L = amb * (0.6 + 0.4 * n.y) + sunCol * max(0.0, dot(n, sunDir));
+  vec3 dl = lamp - vP; float dd = length(dl); L += vec3(1.0, 0.78, 0.5) * 0.9 * max(0.0, dot(n, dl / dd)) / (1.0 + dd * dd * 1.5);  // desk lamp
+  vec3 c = mix(vC.rgb * 1.25, alb * L, vC.a);
+  gl_FragColor = vec4(c / (1.0 + 0.3 * c), 1.0); }`;
+
+// Skies: gradient, sun or moon disc, stars, nebula, aurora; mode 1 adds Ilmaren seen from Eressea
+S.skyVertexShader = `precision highp float; attribute vec3 position; uniform mat4 worldViewProjection; varying vec3 vD;
+void main(){ vD = position; gl_Position = worldViewProjection * vec4(position, 1.0); }`;
+S.skyFragmentShader = `precision highp float; varying vec3 vD;
+uniform vec3 zen, hor, gnd, sunDir, sunCol, gDir, gPole; uniform float sunSize, glow, stars, neb, aur, mode, time, gDist;
+${GLSL_NOISE}
+void main(){
+  vec3 d = normalize(vD); float y = d.y;
+  vec3 c = y > 0.0 ? mix(hor, zen, pow(y, 0.45)) : mix(hor, gnd, pow(min(-y * 5.0, 1.0), 0.6));
+  float sd = dot(d, sunDir);
+  c += sunCol * glow * (0.25 * pow(max(sd, 0.0), 6.0) + 0.6 * pow(max(sd, 0.0), 120.0));
+  if (stars > 0.0) {   // a star per lucky cell, gently twinkling
+    vec3 p = d * 220.0; vec3 i = floor(p); float h = hash(i);
+    vec3 o = vec3(hash(i + 11.0), hash(i + 23.0), hash(i + 37.0)) - 0.5;
+    float s = step(0.972, h) * smoothstep(0.16, 0.0, length(fract(p) - 0.5 - o * 0.6));
+    float tw = 0.75 + 0.25 * sin(time * (1.0 + 3.0 * hash(i + 5.0)) + h * 40.0);
+    c += s * stars * tw * mix(vec3(1.0, 0.85, 0.7), vec3(0.75, 0.85, 1.0), hash(i + 3.0)) * (0.3 + 0.9 * pow(hash(i + 7.0), 3.0)) * smoothstep(-0.02, 0.04, y);
+    c += stars * 0.05 * vec3(0.7, 0.75, 0.9) * smoothstep(0.55, 0.9, fbm(d * 4.0 + 2.0)) * (1.0 - abs(dot(d, normalize(vec3(0.3, 0.6, -0.7)))));  // a faint Milky Way
+  }
+  if (neb > 0.0) {     // emission nebula: red hydrogen glow, a blue reflection patch, and a dark dust intrusion
+    vec3 nc = normalize(vec3(-0.75, 0.42, 0.5));
+    float near = smoothstep(0.55, 0.95, dot(d, nc));
+    float f = fbm(d * 3.5 + 4.0), f2 = fbm(d * 9.0 + 1.0);
+    vec3 em = vec3(0.75, 0.16, 0.22) * smoothstep(0.35, 0.8, f) * near + vec3(0.18, 0.3, 0.55) * smoothstep(0.55, 0.85, f2) * near * 0.6;
+    float dust = smoothstep(0.62, 0.7, fbm(d * 6.0 + 9.0)) * near;
+    c = (c + neb * em) * (1.0 - 0.85 * dust);
+  }
+  if (aur > 0.0) {     // aurora curtains: a slowly folding band with vertical rays
+    float u = atan(d.x, d.z);
+    float fold = 0.22 + 0.06 * sin(u * 2.0 + time * 0.03) + 0.05 * (fbm(vec3(u * 3.0, time * 0.02, 1.0)) - 0.5);
+    float band = smoothstep(0.0, 0.03, y - fold) * exp(-max(y - fold, 0.0) * 7.0);
+    float rays = 0.55 + 0.45 * sin(u * 90.0 + 8.0 * fbm(vec3(u * 6.0, time * 0.05, 0.0)));
+    c += aur * band * rays * mix(vec3(0.1, 0.9, 0.45), vec3(0.6, 0.2, 0.7), smoothstep(0.1, 0.25, y - fold));
+  }
+  if (mode > 0.5) {    // Ilmaren from Eressea: the moon sits in the rings' gap, so the rings are a thin line across the whole sky
+    float rb = abs(dot(d, gPole));
+    float ringLine = smoothstep(0.0035, 0.0, rb) * (0.6 + 0.4 * fbm(d * 30.0));
+    float b = dot(d, gDir) * gDist, disc = b * b - (gDist * gDist - 1.0);
+    if (disc > 0.0 && b > 0.0) {  // ray meets the giant (unit radius, gDist radii away)
+      vec3 p = d * (b - sqrt(disc)), n = normalize(p - gDir * gDist);
+      vec3 X = normalize(cross(gPole, gDir)), Y = cross(X, gPole);
+      float lat = dot(n, gPole), lon = atan(dot(n, X), dot(n, Y)) + time * 0.003;
+      float w = fbm(vec3(lon * 2.5, lat * 9.0, 3.0)), w2 = fbm(vec3(lon * 9.0, lat * 30.0, 1.0));
+      float bands = sin(lat * 26.0 + 2.4 * w + 0.6 * w2);
+      vec3 alb = mix(vec3(0.13, 0.33, 0.39), vec3(0.46, 0.70, 0.68), 0.5 + 0.5 * bands);
+      alb = mix(alb, vec3(0.80, 0.88, 0.84), smoothstep(0.62, 0.85, w2) * 0.5);
+      float st = length(vec2((lon - 0.6) * 1.6, (lat + 0.32) * 5.0));             // a long-lived storm
+      alb = mix(alb, vec3(0.86, 0.9, 0.82), smoothstep(0.35, 0.0, st) * (0.6 + 0.4 * w2));
+      float NL = dot(n, sunDir), lit = smoothstep(-0.06, 0.35, NL);
+      float s = -dot(n, gPole) / dot(sunDir, gPole); float rr = length(n + sunDir * s);    // ring shadow across the cloud tops
+      if (s > 0.0 && ((rr > 1.25 && rr < 1.92) || (rr > 2.12 && rr < 2.6))) lit *= 0.45 + 0.25 * fbm(vec3(rr * 40.0));
+      float mu = max(dot(n, -d), 0.0);
+      vec3 gc = alb * lit * (0.3 + 0.7 * pow(mu, 0.5)) * 0.95;
+      gc += vec3(0.25, 0.55, 0.65) * pow(1.0 - mu, 4.0) * smoothstep(-0.2, 0.4, NL) * 0.6;   // haze at the lit limb
+      gc += vec3(0.010, 0.018, 0.022);                                                     // faint night side
+      c = gc;
+      ringLine *= smoothstep(-0.1, 0.2, dot(n, sunDir)) * 0.9 + 0.1;
+    }
+    c += ringLine * vec3(0.78, 0.76, 0.7) * 0.55;
+  }
+  c = mix(c, sunCol * 1.4, smoothstep(cos(sunSize), cos(sunSize * 0.6), sd));
+  gl_FragColor = vec4(c, 1.0);
+}`;
+
+// Cloud sea (Everest): drifting, lit from above, fading into the haze far off
+S.cloudVertexShader = S.skyVertexShader;
+S.cloudFragmentShader = `precision highp float; varying vec3 vD; uniform float time; uniform vec3 hor, sunCol; ${GLSL_NOISE}
+void main(){ vec2 p = vD.xz / 2600.0 + vec2(time * 0.0012, time * 0.0005);
+  float f = fbm(vec3(p, time * 0.002)), f2 = fbm(vec3(p * 4.0, 2.0));
+  float a = smoothstep(0.32, 0.62, f * 0.8 + f2 * 0.3);
+  float r = length(vD.xz); a *= smoothstep(16000.0, 5000.0, r);
+  vec3 c = mix(vec3(0.72, 0.78, 0.86), sunCol * 1.02, smoothstep(0.4, 0.8, f2));
+  c = mix(c, hor, smoothstep(2000.0, 12000.0, r) * 0.7);
+  gl_FragColor = vec4(c, a); }`;
+
+const ROT_UNIFORMS = ['world', 'viewProjection', 'cam', 'base', 'amb', 'kind', 'archPos', 'archCol', 'archN'];
+const shader = (name, uniforms, opts = {}) => {
+  const m = new BABYLON.ShaderMaterial(name, scene, { vertex: opts.v || name, fragment: opts.f || name },
+    { attributes: opts.attributes || ['position'], uniforms, needAlphaBlending: !!opts.alpha });
+  m.backFaceCulling = false;
+  return m;
+};
+const v3 = a => new BABYLON.Vector3(a[0], a[1], a[2]);
+const c3 = a => new BABYLON.Color3(a[0], a[1], a[2]);
+
+/* ---------- Rotunda geometry ---------- */
+function geo() { const P = [], I = []; return {
+  P, I,
+  quad(a, b, c, d) { const o = P.length / 3; P.push(...a, ...b, ...c, ...d); I.push(o, o + 1, o + 2, o, o + 2, o + 3); },
+  mesh(name) { const m = new BABYLON.Mesh(name, scene), vd = new BABYLON.VertexData(), nrm = [];
+    vd.positions = P; vd.indices = I; BABYLON.VertexData.ComputeNormals(P, I, nrm); vd.normals = nrm; vd.applyToMesh(m); return m; } }; }
+const arc = []; for (let m = 0; m <= 28; m++) { const t = Math.PI * (1 - m / 28); arc.push([R_OPEN * Math.cos(t), S_OPEN + R_OPEN * Math.sin(t)]); }
+
+const stone = geo(), floorG = geo();
+for (let k = 0; k < N; k++) {
+  const hlIn = A * Math.tan(Math.PI / 8), hlOut = (A + T) * Math.tan(Math.PI / 8);
+  for (const [z, hl] of [[A, hlIn], [A + T, hlOut]]) {        // inner and outer faces with the arch cut out
+    const W = (x, y) => toW(k, x, y, z);
+    stone.quad(W(-hl, 0), W(-R_OPEN, 0), W(-R_OPEN, H), W(-hl, H));
+    stone.quad(W(R_OPEN, 0), W(hl, 0), W(hl, H), W(R_OPEN, H));
+    for (let m = 0; m < arc.length - 1; m++) { const p = arc[m], q = arc[m + 1]; stone.quad(W(p[0], p[1]), W(q[0], q[1]), W(q[0], H), W(p[0], H)); }
+  }
+  const outline = [[-R_OPEN, 0], ...arc, [R_OPEN, 0]];         // the arch's soffit and jambs, through the wall
+  for (let m = 0; m < outline.length - 1; m++) { const p = outline[m], q = outline[m + 1];
+    stone.quad(toW(k, p[0], p[1], A), toW(k, q[0], q[1], A), toW(k, q[0], q[1], A + T), toW(k, p[0], p[1], A + T)); }
+  floorG.quad(toW(k, -R_OPEN, 0, A), toW(k, R_OPEN, 0, A), toW(k, R_OPEN, 0, A + T), toW(k, -R_OPEN, 0, A + T));  // threshold
+  // floor: one triangle-pair per side (centre to the inner face)
+  floorG.quad([0, 0, 0], toW(k, -hlIn, 0, A), toW(k, 0, 0, A), toW(k, hlIn, 0, A));
+}
+const rotMeshes = [];
+const stoneMesh = stone.mesh('stone'); rotMeshes.push(stoneMesh);
+const floorMesh = floorG.mesh('floor'); rotMeshes.push(floorMesh);
+
+// Piers at the eight corners (buttress-like outside) with a tall column on each inner corner
+const parts = [];
+const columns = [];
+for (let k = 0; k < N; k++) {
+  const a = k * STEP + Math.PI / 8, dir = new BABYLON.Vector3(Math.sin(a), 0, Math.cos(a));
+  const pier = BABYLON.MeshBuilder.CreateBox('pier', { width: 3.8, height: H, depth: 5.2 }, scene);
+  pier.position = dir.scale((A + T / 2) * CI + 0.6); pier.position.y = H / 2; pier.rotation.y = a; parts.push(pier);
+  const cp = dir.scale(15.35); columns.push([cp.x, cp.z]);
+  const shaft = BABYLON.MeshBuilder.CreateCylinder('col', { height: H - 2.6, diameterTop: 1.25, diameterBottom: 1.45, tessellation: 20 }, scene);
+  shaft.position.set(cp.x, 1.0 + (H - 2.6) / 2, cp.z); parts.push(shaft);
+  const plinth = BABYLON.MeshBuilder.CreateBox('plinth', { width: 2.0, height: 1.0, depth: 2.0 }, scene);
+  plinth.position.set(cp.x, 0.5, cp.z); plinth.rotation.y = a; parts.push(plinth);
+  const cap = BABYLON.MeshBuilder.CreateCylinder('cap', { height: 1.6, diameterTop: 2.3, diameterBottom: 1.3, tessellation: 20 }, scene);  // stands in for a Corinthian capital
+  cap.position.set(cp.x, H - 0.8, cp.z); parts.push(cap);
+  const abacus = BABYLON.MeshBuilder.CreateBox('abacus', { width: 2.5, height: 0.35, depth: 2.5 }, scene);
+  abacus.position.set(cp.x, H - 0.17, cp.z); abacus.rotation.y = a; parts.push(abacus);
+}
+// Entablature and drum: octagonal rings (lathed with 8 sides, turned so their corners meet the walls' corners)
+function octRing(name, profile) {
+  const m = BABYLON.MeshBuilder.CreateLathe(name, { shape: profile.map(([r, y]) => new BABYLON.Vector3(r * CI, y, 0)), tessellation: 8, sideOrientation: BABYLON.Mesh.DOUBLESIDE }, scene);
+  m.rotation.y = Math.PI / 8; m.convertToFlatShadedMesh(); return m;
+}
+parts.push(octRing('entablature', [[A - 0.6, H], [A + T + 0.7, H], [A + T + 0.7, H + 2.0], [A + T + 1.3, H + 2.2], [A + T + 1.3, H + ENT], [A - 1.0, H + ENT], [A - 1.0, H + 2.2], [A - 0.6, H + 2.0], [A - 0.6, H]]));
+parts.push(octRing('drum', [[A - 0.4, H + ENT], [A + T + 0.2, H + ENT], [A + T + 0.2, Y_DOME], [A - 0.4, Y_DOME], [A - 0.4, H + ENT]]));
+parts.forEach(p => p.removeVerticesData(BABYLON.VertexBuffer.UVKind));
+const stoneAll = BABYLON.Mesh.MergeMeshes([stoneMesh, ...parts], true, true); stoneAll.name = 'stone'; rotMeshes[0] = stoneAll;
+// Ceiling ring: the corners between the octagonal drum and the round dome
+const ring = geo();
+for (let i = 0; i < 64; i++) {
+  const f = (a) => { const near = Math.round(a / STEP) * STEP, rO = (A - 0.4) / Math.cos(a - near); return [[Math.sin(a) * R_DOME, Y_DOME, Math.cos(a) * R_DOME], [Math.sin(a) * rO, Y_DOME, Math.cos(a) * rO]]; };
+  const [a0, b0] = f(i / 64 * 2 * Math.PI), [a1, b1] = f((i + 1) / 64 * 2 * Math.PI); ring.quad(a0, a1, b1, b0);
+}
+const ringMesh = ring.mesh('ceiling'); rotMeshes.push(ringMesh);
+// Dome: a hemisphere inside, slightly taller shell outside
+const domeProfile = [];
+for (let i = 0; i <= 32; i++) { const t = i / 32 * Math.PI / 2; domeProfile.push(new BABYLON.Vector3(R_DOME * Math.cos(t), Y_DOME + R_DOME * Math.sin(t), 0)); }
+for (let i = 32; i >= 0; i--) { const t = i / 32 * Math.PI / 2; domeProfile.push(new BABYLON.Vector3((R_DOME + 2.6) * Math.cos(t), Y_DOME + (R_DOME + 3.8) * Math.sin(t), 0)); }
+domeProfile.push(domeProfile[0].clone());
+const dome = BABYLON.MeshBuilder.CreateLathe('dome', { shape: domeProfile, tessellation: 64 }, scene); rotMeshes.push(dome);
+
+const ROT = { stone: [0.80, 0.64, 0.50], floor: [0.74, 0.68, 0.60], dome: [0.84, 0.72, 0.60] };   // the ochre "travertine" plaster
+const kinds = [['stone', 0], ['floor', 1], ['ceiling', 0], ['dome', 2]];
+function rotMaterial(name, kind, baseCol) {
+  const m = shader('rot', ROT_UNIFORMS, { attributes: ['position', 'normal'] });
+  m.setFloat('kind', kind); m.setVector3('base', v3(baseCol)); m.setVector3('amb', v3([0.16, 0.15, 0.17]));
+  return m;
+}
+const allRotMats = [];
+rotMeshes.forEach((mesh, i) => { const [nm, kind] = kinds[i]; mesh.material = rotMaterial(nm, kind, kind === 1 ? ROT.floor : kind === 2 ? ROT.dome : ROT.stone); allRotMats.push(mesh.material); });
+
+// Arch masks: the opening's shape on the wall's mid-plane, a little oversized (the wall itself hides the excess)
+const masks = [];
+for (let k = 0; k < N; k++) {
+  const P = [], I = [], z = A + T / 2, e = 0.1, out = [[-R_OPEN - e, -0.2], ...arc.map(([x, y]) => [x * (R_OPEN + e) / R_OPEN, S_OPEN + (y - S_OPEN) * (R_OPEN + e) / R_OPEN]), [R_OPEN + e, -0.2]];
+  P.push(...toW(k, 0, S_OPEN * 0.5, z)); out.forEach(([x, y]) => P.push(...toW(k, x, y, z)));
+  for (let i = 1; i < out.length; i++) I.push(0, i, i + 1);
+  I.push(0, out.length, 1);   // the bottom edge
+  const m = new BABYLON.Mesh('mask' + k, scene), vd = new BABYLON.VertexData(); vd.positions = P; vd.indices = I; vd.applyToMesh(m);
+  const mat = shader('mask', ['worldViewProjection']); mat.disableColorWrite = true; mat.disableDepthWrite = true;
+  Object.assign(mat.stencil, { enabled: true, func: BABYLON.Constants.ALWAYS, funcRef: k + 1, funcMask: 0xff, mask: 0xff,
+    opStencilFail: BABYLON.Constants.KEEP, opDepthFail: BABYLON.Constants.KEEP, opStencilDepthPass: BABYLON.Constants.REPLACE });
+  m.material = mat; m.renderingGroupId = 1; masks.push(m);
+}
+
+/* ---------- Worlds ----------
+   Each is a sky shader, a terrain with light baked into its vertices, a porch with a desk, and a copy of the rotunda's shell
+   (so the outer half of its arch is there when you look through). Eressea and the Sahara and Everest are first passes;
+   the other five are mood placeholders. */
+const WORLDS = [
+  { name: 'Eressea', note: 'Ilmaren’s moon, in the gap of its rings', side: 0, terrain: 'moon',
+    sky: { mode: 1, zen: [0.004, 0.004, 0.008], hor: [0.008, 0.008, 0.012], gnd: [0.01, 0.01, 0.01], sun: [-128, 24], sunCol: [1.0, 0.97, 0.92], sunSize: 0.006, glow: 0.25, stars: 1, neb: 0.55 },
+    amb: [0.10, 0.17, 0.19], sunK: 1.25, fog: [0.0, 0.0, 0.0], fogDist: 1e9, light: [0.30, 0.40, 0.44] },
+  { name: 'Sahara', note: 'Erg Chebbi at golden hour', side: 1, terrain: 'dunes',
+    sky: { zen: [0.20, 0.38, 0.68], hor: [0.93, 0.74, 0.55], gnd: [0.8, 0.6, 0.4], sun: [-48, 11], sunCol: [1.0, 0.78, 0.5], sunSize: 0.012, glow: 1.0 },
+    amb: [0.28, 0.30, 0.36], sunK: 1.25, fog: [0.92, 0.74, 0.56], fogDist: 5000, light: [0.95, 0.66, 0.38] },
+  { name: 'Aurora tundra', note: 'placeholder', side: 2, terrain: 'tundra',
+    sky: { zen: [0.005, 0.01, 0.03], hor: [0.03, 0.06, 0.08], gnd: [0.03, 0.04, 0.05], sun: [-30, 18], sunCol: [0.8, 0.85, 1.0], sunSize: 0.008, glow: 0.2, stars: 1, aur: 1 },
+    amb: [0.06, 0.14, 0.12], sunK: 0.18, fog: [0.03, 0.06, 0.08], fogDist: 3000, light: [0.10, 0.32, 0.22] },
+  { name: 'Night sea', note: 'placeholder', side: 3, terrain: 'sea',
+    sky: { zen: [0.006, 0.01, 0.025], hor: [0.03, 0.045, 0.08], gnd: [0.01, 0.02, 0.035], sun: [10, 24], sunCol: [0.9, 0.92, 1.0], sunSize: 0.009, glow: 0.35, stars: 0.8 },
+    amb: [0.03, 0.04, 0.07], sunK: 0.35, fog: [0.03, 0.045, 0.08], fogDist: 4000, light: [0.18, 0.22, 0.34], water: [0.02, 0.04, 0.07] },
+  { name: 'The lagoon at dusk', note: 'placeholder for the real Palace’s own view', side: 4, terrain: 'lagoon',
+    sky: { zen: [0.16, 0.18, 0.40], hor: [0.96, 0.56, 0.42], gnd: [0.3, 0.2, 0.25], sun: [-8, -2], sunCol: [1.0, 0.55, 0.3], sunSize: 0.012, glow: 1.0 },
+    amb: [0.30, 0.24, 0.32], sunK: 0.5, fog: [0.85, 0.55, 0.48], fogDist: 2500, light: [0.80, 0.48, 0.42], water: [0.30, 0.22, 0.34] },
+  { name: 'Misty forest', note: 'placeholder', side: 5, terrain: 'forest',
+    sky: { zen: [0.42, 0.50, 0.55], hor: [0.72, 0.76, 0.74], gnd: [0.5, 0.55, 0.5], sun: [20, 30], sunCol: [0.9, 0.9, 0.85], sunSize: 0.03, glow: 0.4 },
+    amb: [0.40, 0.44, 0.42], sunK: 0.45, fog: [0.70, 0.74, 0.72], fogDist: 700, light: [0.48, 0.56, 0.50] },
+  { name: 'Salt flat', note: 'placeholder', side: 6, terrain: 'salt',
+    sky: { zen: [0.06, 0.20, 0.58], hor: [0.66, 0.78, 0.92], gnd: [0.8, 0.8, 0.8], sun: [30, 55], sunCol: [1.0, 0.98, 0.94], sunSize: 0.01, glow: 0.8 },
+    amb: [0.40, 0.48, 0.60], sunK: 0.95, fog: [0.70, 0.80, 0.92], fogDist: 9000, light: [0.95, 0.95, 0.98] },
+  { name: 'Everest', note: 'the summit, 8,849 m', side: 7, terrain: 'everest',
+    sky: { zen: [0.02, 0.08, 0.32], hor: [0.55, 0.68, 0.88], gnd: [0.7, 0.75, 0.85], sun: [-25, 38], sunCol: [1.0, 0.98, 0.95], sunSize: 0.01, glow: 0.7 },
+    amb: [0.30, 0.40, 0.58], sunK: 1.05, fog: [0.58, 0.70, 0.88], fogDist: 30000, light: [0.80, 0.86, 0.95] },
+];
+
+// Terrain height and colour, per kind. Everything within ~30 m of the centre stays just below the porch floors.
+function makeTerrain(w) {
+  const r1 = w.terrain === 'everest' ? 14000 : 7000;
+  const k = w.terrain;
+  let craters = [];
+  if (k === 'moon') { const R = rng(7); for (let i = 0; i < 500; i++) { const rr = 40 + Math.pow(R(), 1.6) * 4000, a = R() * 6.283, rad = 3 + Math.pow(R(), 3.2) * 160; craters.push([Math.sin(a) * rr, Math.cos(a) * rr, rad]); } }
+  const H_ = (x, z) => {
+    const r = Math.hypot(x, z), m = smooth(30, 70, r);
+    if (k === 'moon') {                       // regolith plain with craters; hills toward the horizon; the moon's curvature (radius 1,062 km)
+      let h = 1.2 * (fbm(x / 30, z / 30) - 0.5) + 6 * (fbm(x / 300, z / 300) - 0.5);
+      for (const [cx, cz, cr] of craters) { const d = Math.hypot(x - cx, z - cz) / cr; if (d < 1.6) h += cr * (d < 1 ? -0.18 * (1 - d * d) : 0) + cr * 0.05 * Math.exp(-(((d - 1) / 0.22) ** 2)); }
+      h += smooth(400, 3500, r) * 260 * (ridged(x / 1800, z / 1800) - 0.45);
+      return -0.4 + m * h - r * r / (2 * 1.062e6);
+    }
+    if (k === 'dunes') {
+      const warp = 3.0 * fbm(x / 500, z / 500), dune = Math.pow(Math.abs(Math.sin((x * 0.55 + z * 0.83) / 85 + warp)), 1.6);
+      const md = smooth(90, 420, r);         // a flat pan in front of the porch; the dunes start a few hundred metres out
+      return -0.4 + md * (24 * dune + 30 * fbm(x / 900, z / 900) - 12) + smooth(1500, 6000, r) * 120 * (fbm(x / 2500, z / 2500) - 0.3);
+    }
+    if (k === 'tundra') return -0.4 + m * (6 * (fbm(x / 160, z / 160) - 0.5)) + smooth(800, 5000, r) * 180 * (ridged(x / 2000, z / 2000) - 0.4);
+    if (k === 'sea' || k === 'lagoon') {
+      const land = smooth(1200, 3500, r) * (k === 'lagoon' ? 220 : 90) * (fbm(x / 1500, z / 1500) - (k === 'lagoon' ? 0.35 : 0.5));
+      return r < 34 ? -0.4 - smooth(26, 34, r) * 2 : Math.max(-2.4, -2.4 + Math.max(0, land) * 1.0);
+    }
+    if (k === 'forest') return -0.4 + m * (70 * (fbm(x / 700, z / 700) - 0.5) + 4 * fbm(x / 20, z / 20)) - smooth(40, 200, r) * 30;
+    if (k === 'salt') return -0.4 + smooth(3000, 6500, r) * 500 * Math.pow(ridged(x / 2200, z / 2200), 2);
+    if (k === 'everest') {                    // the summit: falls away steeply, ridges radiating, other peaks far off and below
+      const a = Math.atan2(x, z), fall = smooth(28, 2500, r);
+      let h = -0.4 - 3200 * Math.pow(fall, 0.55);
+      h += smooth(40, 600, r) * 500 * (ridged(a * 2.2 + 0.3, r / 900) - 0.55);
+      h += smooth(1800, 6000, r) * 3000 * Math.pow(ridged(x / 4000, z / 4000), 2.6);
+      return h;
+    }
+    return -0.4;
+  };
+  const sun = dirAt(w.side, w.sky.sun[0], w.sky.sun[1]), sc = w.sky.sunCol.map(c => c * w.sunK), amb = w.amb;
+  const col = (x, z, h, n, r) => {
+    const sl = 1 - n[1], NL = Math.max(0, n[0] * sun.x + n[1] * sun.y + n[2] * sun.z);
+    let alb;
+    const nz = fbm(x / 40, z / 40), nz2 = fbm(x / 7, z / 7);
+    if (k === 'moon') alb = [0.40, 0.39, 0.38].map(c => c * (0.75 + 0.35 * nz + 0.15 * nz2));
+    else if (k === 'dunes') alb = [0.88, 0.58, 0.34].map(c => c * (0.88 + 0.2 * nz));
+    else if (k === 'tundra') alb = [0.70, 0.76, 0.84].map(c => c * (0.85 + 0.2 * nz));
+    else if (k === 'sea' || k === 'lagoon') {
+      if (h > -2.3) alb = (k === 'lagoon' ? [0.14, 0.12, 0.12] : [0.06, 0.07, 0.08]).map(c => c * (0.8 + 0.4 * nz));
+      else { // water: darker underfoot, mirroring the horizon farther out, with a glitter path toward the sun or moon
+        const d = Math.max(r, 1), fres = Math.min(1, Math.pow(1 - 2.0 / Math.sqrt(4 + d * 0.06), 3) + 0.05);
+        const ax = x / d, az = z / d, sh = Math.hypot(sun.x, sun.z), glint = Math.pow(Math.max(0, (ax * sun.x + az * sun.z) / sh), 300) * (0.4 + 0.6 * nz2);
+        const c = w.water.map((wc, i) => wc * (1 - fres) + w.sky.hor[i] * fres * 0.85 + w.sky.sunCol[i] * glint * 0.8);
+        return c.map((ci, i) => ci * (1 - (1 - Math.exp(-d / w.fogDist))) + w.fog[i] * (1 - Math.exp(-d / w.fogDist)));
+      }
+    }
+    else if (k === 'forest') alb = [0.13, 0.22, 0.12].map(c => c * (0.7 + 0.6 * nz2) * (0.8 + 0.4 * nz));
+    else if (k === 'salt') alb = r > 2800 && h > 5 ? [0.45, 0.38, 0.32] : [0.92, 0.91, 0.88].map(c => c * (0.93 + 0.08 * nz2));
+    else if (k === 'everest') alb = sl > 0.35 + 0.15 * nz ? [0.26, 0.25, 0.27].map(c => c * (0.8 + 0.4 * nz2)) : [0.93, 0.95, 1.0];
+    else alb = [0.5, 0.5, 0.5];
+    const lit = alb.map((a, i) => a * (amb[i] * (0.7 + 0.3 * n[1]) + sc[i] * NL));
+    const dist = Math.hypot(r, h - EYE), f = 1 - Math.exp(-dist / w.fogDist);
+    return lit.map((c, i) => c * (1 - f) + w.fog[i] * f);
+  };
+  // Radial grid: rings spaced closer near the porch, wider toward the horizon
+  const rs = []; for (let r = 18; r < r1; r *= 1.045) rs.push(r); rs.push(r1);
+  const SEG = 224, P = [], C = [], I = [];
+  for (let i = 0; i < rs.length; i++) {
+    const r = rs[i], e = Math.max(0.4, r * 0.01);
+    for (let j = 0; j < SEG; j++) {
+      const a = j / SEG * 2 * Math.PI, x = Math.sin(a) * r, z = Math.cos(a) * r, h = H_(x, z);
+      const hx = (H_(x + e, z) - H_(x - e, z)) / (2 * e), hz = (H_(x, z + e) - H_(x, z - e)) / (2 * e), nl = Math.hypot(hx, 1, hz);
+      P.push(x, h, z); C.push(...col(x, z, h, [-hx / nl, 1 / nl, -hz / nl], r), 1);
+      if (i > 0) { const a0 = (i - 1) * SEG + j, a1 = (i - 1) * SEG + (j + 1) % SEG, b0 = i * SEG + j, b1 = i * SEG + (j + 1) % SEG; I.push(a0, b0, a1, a1, b0, b1); }
+    }
+  }
+  const m = new BABYLON.Mesh('terrain-' + w.name, scene), vd = new BABYLON.VertexData(); vd.positions = P; vd.colors = C; vd.indices = I; vd.applyToMesh(m);
+  m.material = shader('vcol', ['worldViewProjection'], { attributes: ['position', 'color'] });
+  m.isPickable = false; m.alwaysSelectAsActiveMesh = true;
+  return { mesh: m, H: H_ };
+}
+
+// Porch: floor slab, balustrade, a desk with a chair and lamp, a rug; all one mesh with vertex colours
+function makePorch(w, H_) {
+  const k = w.side, pieces = [], z0 = A + T, z1 = A + T + PORCH, a = k * STEP;
+  const put = (mesh, x, y, z, col, yaw = 0, emissive = false) => {
+    const p = toW(k, x, y, z); mesh.position.set(p[0], p[1], p[2]); mesh.rotation.y = a + yaw;
+    const n = mesh.getTotalVertices(), cc = []; for (let i = 0; i < n; i++) cc.push(col[0], col[1], col[2], emissive ? 0 : 1);
+    mesh.setVerticesData(BABYLON.VertexBuffer.ColorKind, cc); pieces.push(mesh); return mesh;
+  };
+  const box = (wd, ht, dp) => BABYLON.MeshBuilder.CreateBox('b', { width: wd, height: ht, depth: dp }, scene);
+  const cyl = (ht, d1, d2, t = 12) => BABYLON.MeshBuilder.CreateCylinder('c', { height: ht, diameterTop: d1, diameterBottom: d2, tessellation: t }, scene);
+  const stoneC = [0.78, 0.66, 0.54], wood = [0.36, 0.22, 0.13], dark = [0.12, 0.11, 0.1], brass = [0.62, 0.48, 0.24];
+  put(box(2 * PORCH_W, 1.6, PORCH), 0, -0.8, (z0 + z1) / 2, stoneC);                                  // slab
+  put(box(2 * PORCH_W + 0.4, 0.4, PORCH + 0.2), 0, -1.6, (z0 + z1) / 2 + 0.1, [0.66, 0.55, 0.45]);
+  const rail = (x0, z_0, x1, z_1) => {                                                                  // a balustrade run
+    const L = Math.hypot(x1 - x0, z_1 - z_0), yaw = Math.atan2(x1 - x0, z_1 - z_0), cx = (x0 + x1) / 2, cz = (z_0 + z_1) / 2;
+    put(box(0.36, 0.14, L), cx, 0.98, cz, stoneC, yaw); put(box(0.42, 0.18, L), cx, 0.09, cz, stoneC, yaw);
+    const nb = Math.floor(L / 0.42);
+    for (let i = 0; i <= nb; i++) { const t = i / nb, x = x0 + (x1 - x0) * t, z = z_0 + (z_1 - z_0) * t; put(cyl(0.74, 0.12, 0.2, 8), x, 0.55, z, stoneC); }
+  };
+  rail(-PORCH_W + 0.2, z1 - 0.2, PORCH_W - 0.2, z1 - 0.2);
+  rail(-PORCH_W + 0.2, z0 + 0.3, -PORCH_W + 0.2, z1 - 0.2); rail(PORCH_W - 0.2, z0 + 0.3, PORCH_W - 0.2, z1 - 0.2);
+  // Rug, desk, chair, lamp, books: the desk faces out, so whoever sits there looks into the world
+  put(box(4.2, 0.02, 2.8), -0.8, 0.01, z1 - 2.6, [0.42, 0.16, 0.12]);
+  const dz = z1 - 1.6, dx = -1.0;
+  put(box(1.7, 0.06, 0.85), dx, 0.76, dz, wood);
+  for (const [lx, lz] of [[-0.78, -0.36], [0.78, -0.36], [-0.78, 0.36], [0.78, 0.36]]) put(box(0.06, 0.73, 0.06), dx + lx, 0.365, dz + lz, wood);
+  put(box(0.5, 0.25, 0.75), dx + 0.55, 0.6, dz, wood);    // drawer pedestal
+  put(box(0.5, 0.06, 0.5), dx, 0.47, dz - 0.85, wood); put(box(0.5, 0.6, 0.05), dx, 0.8, dz - 1.08, wood);
+  for (const [lx, lz] of [[-0.22, -0.22], [0.22, -0.22], [-0.22, 0.22], [0.22, 0.22]]) put(box(0.04, 0.45, 0.04), dx + lx, 0.225, dz - 0.85 + lz, wood);
+  put(cyl(0.03, 0.18, 0.2), dx - 0.7, 0.805, dz + 0.3, brass); put(cyl(0.4, 0.02, 0.02, 6), dx - 0.7, 1.0, dz + 0.3, brass);
+  put(cyl(0.18, 0.16, 0.34, 16), dx - 0.7, 1.2, dz + 0.3, [1.0, 0.82, 0.55], 0, true);
+  put(box(0.3, 0.04, 0.22), dx + 0.2, 0.8, dz - 0.1, [0.85, 0.82, 0.74]); put(box(0.22, 0.12, 0.3), dx + 0.6, 0.85, dz + 0.25, [0.3, 0.12, 0.1]);
+  // a second seat: a low armchair angled toward the view
+  put(box(0.9, 0.42, 0.85), 2.6, 0.21, z1 - 2.0, [0.25, 0.3, 0.36], -0.4); put(box(0.9, 0.55, 0.18), 2.6 + 0.16, 0.65, z1 - 2.4, [0.25, 0.3, 0.36], -0.4);
+  const merged = BABYLON.Mesh.MergeMeshes(pieces, true, true); merged.name = 'porch-' + w.name;
+  merged.material = shader('lit', ['world', 'viewProjection', 'cam', 'sunDir', 'sunCol', 'amb', 'lamp'], { attributes: ['position', 'normal', 'color'] });
+  const lp = toW(k, dx - 0.7, 1.15, dz + 0.3);
+  merged.material.setVector3('lamp', v3(lp));
+  const extra = [merged];
+  if (w.terrain === 'moon') {   // scattered boulders
+    const R = rng(3), rocks = [];
+    for (let i = 0; i < 70; i++) {
+      const rr = 30 + Math.pow(R(), 2) * 260, an = k * STEP + (R() - 0.5) * 2.4, s = 0.2 + Math.pow(R(), 3) * 2.4;
+      const x = Math.sin(an) * rr, z = Math.cos(an) * rr, b = BABYLON.MeshBuilder.CreateIcoSphere('rock', { radius: 1, subdivisions: 1, flat: true }, scene);
+      b.scaling.set(s * (0.8 + R() * 0.6), s * (0.5 + R() * 0.4), s * (0.8 + R() * 0.6)); b.position.set(x, H_(x, z) + s * 0.2, z); b.rotation.set(R(), R() * 6, R());
+      const n = b.getTotalVertices(), cc = []; for (let j = 0; j < n; j++) cc.push(0.36, 0.35, 0.34, 1); b.setVerticesData(BABYLON.VertexBuffer.ColorKind, cc); rocks.push(b);
+    }
+    const rm = BABYLON.Mesh.MergeMeshes(rocks, true, true); rm.material = merged.material; extra.push(rm);
+  }
+  return extra;
+}
+
+const worlds = [];
+for (const w of WORLDS) {
+  const meshes = [], mats = [];
+  const sky = BABYLON.MeshBuilder.CreateSphere('sky-' + w.name, { diameter: 30000, segments: 32, sideOrientation: BABYLON.Mesh.BACKSIDE }, scene);
+  const sm = shader('sky', ['worldViewProjection', 'zen', 'hor', 'gnd', 'sunDir', 'sunCol', 'sunSize', 'glow', 'stars', 'neb', 'aur', 'mode', 'time', 'gDir', 'gPole', 'gDist']);
+  const s = w.sky, sunDir = dirAt(w.side, s.sun[0], s.sun[1]);
+  sm.setVector3('zen', v3(s.zen)); sm.setVector3('hor', v3(s.hor)); sm.setVector3('gnd', v3(s.gnd)); sm.setVector3('sunDir', sunDir); sm.setVector3('sunCol', v3(s.sunCol));
+  for (const [key, def] of [['sunSize', 0.01], ['glow', 0.5], ['stars', 0], ['neb', 0], ['aur', 0], ['mode', 0]]) sm.setFloat(key, s[key] ?? def);
+  // The ambient on Eressea is mostly giantshine: the lit face of Ilmaren, 60° across, is far brighter than any full moon.
+  // Ilmaren: about 2.02 of its radii from Eressea's centre, so it spans ~60° of sky; its equator (and the rings) tilted 18° to the horizon
+  const gDir = dirAt(w.side, 6, 21), gPole = BABYLON.Vector3.Cross(gDir, BABYLON.Vector3.Cross(new BABYLON.Vector3(0, 1, 0), gDir)).normalize();
+  const tilt = BABYLON.Quaternion.RotationAxis(gDir, 18 * Math.PI / 180); gPole.rotateByQuaternionToRef(tilt, gPole);
+  sm.setVector3('gDir', gDir); sm.setVector3('gPole', gPole.normalize()); sm.setFloat('gDist', 2.02); sm.setFloat('time', 0);
+  sky.material = sm; sky.isPickable = false; sky.alwaysSelectAsActiveMesh = true; meshes.push(sky);
+  const terr = makeTerrain(w); meshes.push(terr.mesh);
+  const props = makePorch(w, terr.H); meshes.push(...props);
+  props[0].material.setVector3('sunDir', sunDir); props[0].material.setVector3('sunCol', v3(s.sunCol.map(c => c * w.sunK))); props[0].material.setVector3('amb', v3(w.amb));
+  if (w.terrain === 'everest') {
+    const cl = BABYLON.MeshBuilder.CreateGround('clouds', { width: 32000, height: 32000, subdivisions: 2 }, scene); cl.position.y = -2300;
+    const cm = shader('cloud', ['worldViewProjection', 'time', 'hor', 'sunCol'], { alpha: true }); cm.setVector3('hor', v3(s.hor)); cm.setVector3('sunCol', v3(s.sunCol));
+    cm.alphaMode = BABYLON.Constants.ALPHA_COMBINE; cm.disableDepthWrite = true; cl.material = cm; meshes.push(cl);
+  }
+  // the rotunda's shell, seen from this world (shares geometry with the real one)
+  const clones = rotMeshes.map((rm, i) => { const c = rm.clone(rm.name + '-' + w.name); const [, kind] = kinds[i]; c.material = rotMaterial(rm.name, kind, kind === 1 ? ROT.floor : kind === 2 ? ROT.dome : ROT.stone); allRotMats.push(c.material); return c; });
+  meshes.push(...clones);
+  for (const m of meshes) { if (!mats.includes(m.material)) mats.push(m.material); m.isPickable = false; }
+  for (const m of mats) Object.assign(m.stencil, { enabled: true, func: BABYLON.Constants.EQUAL, funcRef: w.side + 1, funcMask: 0xff, mask: 0x00,
+    opStencilFail: BABYLON.Constants.KEEP, opDepthFail: BABYLON.Constants.KEEP, opStencilDepthPass: BABYLON.Constants.KEEP });
+  worlds.push({ ...w, meshes, mats, clones, sunDir, skyMat: sm, cloudMat: meshes.find(m => m.name === 'clouds')?.material });
+}
+
+// Arch lights: each world's colour pours in through its arch
+const archPos = [], archCol = [], archN = [];
+for (const w of worlds) { const p = toW(w.side, 0, 7, A + T + 4), n = sideN(w.side); archPos.push(...p); archCol.push(...w.light.map(c => c * 1.6)); archN.push(n.x, n.y, n.z); }
+for (const m of allRotMats) { m.setArray3('archPos', archPos); m.setArray3('archCol', archCol); m.setArray3('archN', archN); }
+
+/* ---------- Where you are: inside, or on porch k ---------- */
+let where = null;
+function setWhere(k) {
+  if (k === where) return; where = k;
+  for (const w of worlds) {
+    const home = w.side === k;
+    for (const m of w.meshes) m.renderingGroupId = home ? 0 : 2;
+    for (const m of w.mats) m.stencil.enabled = !home;
+    for (const c of w.clones) c.setEnabled(!home && w.shown !== false);
+    masks[w.side].setEnabled(!home);
+  }
+}
+setWhere(-1);
+
+/* ---------- Walking ---------- */
+const COL_R = 1.0;
+function sideOf(x, z) { let best = 0, bd = -1e9; for (let k = 0; k < N; k++) { const d = x * Math.sin(k * STEP) + z * Math.cos(k * STEP); if (d > bd) { bd = d; best = k; } } return [best, bd]; }
+function allowed(x, z) {
+  const [k, d] = sideOf(x, z), lx = x * Math.cos(k * STEP) - z * Math.sin(k * STEP);
+  if (d < A - 0.35) { for (const [cx, cz] of columns) if (Math.hypot(x - cx, z - cz) < COL_R) return false; return true; }
+  if (d < A + T + 0.2) return Math.abs(lx) < R_OPEN - 0.35;
+  return d < A + T + PORCH - 0.5 && Math.abs(lx) < PORCH_W - 0.55;
+}
+const keys = new Set();
+addEventListener('keydown', e => { keys.add(e.code); stopDrift(); });
+addEventListener('keyup', e => keys.delete(e.code));
+let look = null, stick = null;
+canvas.addEventListener('pointerdown', e => {
+  stopDrift(); canvas.setPointerCapture(e.pointerId);
+  if (e.pointerType === 'touch' && e.clientX < innerWidth / 2 && !stick) stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 };
+  else look = { id: e.pointerId, x: e.clientX, y: e.clientY };
+});
+canvas.addEventListener('pointermove', e => {
+  if (stick && e.pointerId === stick.id) { stick.dx = e.clientX - stick.x0; stick.dy = e.clientY - stick.y0; }
+  else if (look && e.pointerId === look.id) {
+    camera.rotation.y += (e.clientX - look.x) * 0.0042; camera.rotation.x = Math.max(-1.45, Math.min(1.45, camera.rotation.x + (e.clientY - look.y) * 0.0042));
+    look.x = e.clientX; look.y = e.clientY;
+  }
+});
+const endPtr = e => { if (stick && e.pointerId === stick.id) stick = null; if (look && e.pointerId === look.id) look = null; };
+canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
+
+let drift = false, idle = 0;
+const driftBtn = document.getElementById('drift');
+function stopDrift() { idle = 0; if (drift) { drift = false; driftBtn.classList.remove('on'); } }
+driftBtn.onclick = () => { drift = !drift; driftBtn.classList.toggle('on', drift); idle = 0; };
+
+function move(dt) {
+  let f = 0, s = 0;
+  if (keys.has('KeyW') || keys.has('ArrowUp')) f += 1; if (keys.has('KeyS') || keys.has('ArrowDown')) f -= 1;
+  if (keys.has('KeyD')) s += 1; if (keys.has('KeyA')) s -= 1;
+  if (keys.has('ArrowLeft')) camera.rotation.y -= 1.6 * dt; if (keys.has('ArrowRight')) camera.rotation.y += 1.6 * dt;
+  if (stick) { f -= Math.max(-1, Math.min(1, stick.dy / 60)); s += Math.max(-1, Math.min(1, stick.dx / 60)); }
+  if (!f && !s) return;
+  const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 5 : 2.2) * dt, y = camera.rotation.y;
+  const dx = (Math.sin(y) * f + Math.cos(y) * s) * sp, dz = (Math.cos(y) * f - Math.sin(y) * s) * sp, p = camera.position;
+  if (allowed(p.x + dx, p.z + dz)) { p.x += dx; p.z += dz; } else if (allowed(p.x + dx, p.z)) p.x += dx; else if (allowed(p.x, p.z + dz)) p.z += dz;
+}
+
+/* ---------- Views (also used by tools/dream_shots.js) ---------- */
+const VIEWS = {
+  centre: [[0, EYE, -6], 0, -0.06],
+  arch: [[0, EYE, 11.5], 0, -0.12],
+  desk: [null, 0, 0.02],
+  back: [[toW(0, 3, 0, A + T + PORCH - 1)[0], EYE, toW(0, 3, 0, A + T + PORCH - 1)[2]], Math.PI + 0.25, -0.32],
+  dome: [[0, EYE, -2], 0.4, -1.2],
+  across: [[0, EYE, -15], 0.0, -0.18],
+  sahara: [[...toW(1, -0.4, 1.35, A + T + PORCH - 3.3)], STEP, -0.02],
+  everest: [[...toW(7, 2.5, EYE, A + T + PORCH - 1.4)], 7 * STEP - 0.3, 0.32],
+};
+VIEWS.desk[0] = toW(0, -0.4, 1.35, A + T + PORCH - 3.3);
+function setView(name) { const v = VIEWS[name]; if (!v) return; camera.position.set(v[0][0], v[0][1], v[0][2]); camera.rotation.set(v[2], v[1], 0); stopDrift(); }
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+
+/* ---------- Loop ---------- */
+const facing = document.getElementById('facing');
+let t = 0, lastLabel = '';
+function fit() { const portrait = innerHeight > innerWidth; camera.fovMode = portrait ? BABYLON.Camera.FOVMODE_HORIZONTAL_FIXED : BABYLON.Camera.FOVMODE_VERTICAL_FIXED; camera.fov = portrait ? 1.25 : 1.05; }
+fit(); addEventListener('resize', () => { engine.resize(); fit(); });
+scene.onBeforeRenderObservable.add(() => {
+  const dt = Math.min(0.05, engine.getDeltaTime() / 1000); t += dt; idle += dt;
+  if (!drift && idle > 60) { drift = true; driftBtn.classList.add('on'); }
+  if (drift) { camera.rotation.y += dt * 0.035; camera.rotation.x += (-0.08 + 0.05 * Math.sin(t * 0.05) - camera.rotation.x) * dt * 0.3; }
+  move(dt);
+  const p = camera.position, [k, d] = sideOf(p.x, p.z);
+  setWhere(d > A + T / 2 ? k : -1);
+  for (const w of worlds) { const show = w.side === where || camera.isInFrustum(masks[w.side]); if (show !== w.shown) { w.shown = show; for (const m of w.meshes) m.setEnabled(show && !(w.side === where && w.clones.includes(m))); } }
+  for (const m of allRotMats) m.setVector3('cam', p);
+  for (const w of worlds) { w.skyMat.setFloat('time', t); w.cloudMat?.setFloat('time', t); w.meshes[2].material.setVector3('cam', p); }
+  const fk = ((Math.round(camera.rotation.y / STEP) % N) + N) % N, fw = worlds[fk];
+  const label = where >= 0 ? `On the ${worlds[where].name} porch<small>${worlds[where].note}</small>` : `${fw.name}<small>${fw.note}</small>`;
+  if (label !== lastLabel) { facing.innerHTML = label; lastLabel = label; }
+});
+engine.runRenderLoop(() => scene.render());
+document.getElementById('loading').remove();
+window.DS = { setView, scene, engine, camera, VIEWS };
+await scene.whenReadyAsync(); window.DS_READY = true;
+})().catch(e => { console.error(e); const l = document.getElementById('loading'); if (l) l.textContent = 'Error: ' + e.message; });
+</script>
+</body>
+</html>
