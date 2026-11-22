@@ -7,13 +7,18 @@ separate from the game so `index.html` stays untouched. Same stack: one HTML fil
 ## How it works
 
 - **The rotunda** is built in code from published figures (about 49 m to the top of the dome, about 49 m across, eight piers
-  framing eight arches). Smaller proportions are by eye and should be checked against the scan below.
+  framing eight arches). Smaller proportions are by eye and should be checked against the scan below. The walls are 7 m
+  thick, so each arch is a short coffered barrel-vaulted passage (the owner remembers them as "almost hallways"; with 7 m
+  walls the outside comes to about 50 m across, which matches the published 160 ft).
 - **The arches** are stencil portals. Every world shares the rotunda's coordinates. Invisible arch-shaped masks write their
   arch's number into the stencil buffer; each world draws only where its number is. Step onto a porch and that world becomes
   the one you're in, and the rotunda is seen through the arch behind you. Worlds whose arch is off screen aren't drawn.
 - **The worlds** are cheap on purpose: a sky shader, terrain with its light and haze baked into vertex colours, a porch, and a
   copy of the rotunda's shell. Motion comes from the shaders (twinkling stars, aurora, drifting clouds, the giant's bands).
 - **Light** inside the rotunda comes from the eight worlds: a soft light outside each arch in that world's colour.
+- **Choosing vistas.** Each vista is built in arch 0's frame and turned into place, so any vista can go in any arch. The
+  Arches panel picks one per arch (by compass direction, north being the way you face at the start); the choice is kept in
+  the browser's local storage. Candidate image-based vistas are listed in `docs/dreamscapes-vistas.md`.
 
 ## The worlds (first pass)
 
@@ -27,6 +32,11 @@ separate from the game so `index.html` stays untouched. Same stack: one HTML fil
 | 5 | Misty forest | Placeholder |
 | 6 | Salt flat | Placeholder |
 | 7 | Everest summit, above a cloud sea | First pass |
+
+## Ideas noted for later
+
+- One arch that opens onto more architecture instead of a landscape: corridors, stairs and bridges in the manner of
+  Piranesi's *Carceri*.
 
 ## Next
 

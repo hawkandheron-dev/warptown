@@ -4,6 +4,7 @@
 //   node tools/dream_shots.js                     every view in the page's VIEWS
 //   node tools/dream_shots.js centre desk         just these
 //   node tools/dream_shots.js --size 390x844 --out shots/dream-phone centre
+//   node tools/dream_shots.js vista:0:salt panel centre    put the salt flat in arch 0, open the arch picker, then shoot
 //
 // External files (Babylon.js) are fetched once with curl into tools/.cache and served to Chromium from there.
 const path = require('path'), fs = require('fs'), crypto = require('crypto'), { execFileSync } = require('child_process');
@@ -45,6 +46,8 @@ function cached(url) {
   console.log(`ready in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   const views = opt.shots.length ? opt.shots : await page.evaluate(() => Object.keys(window.DS.VIEWS));
   for (const v of views) {
+    if (v.startsWith('vista:')) { const [, k, id] = v.split(':'); await page.evaluate(([k, id]) => window.DS.setVista(+k, id), [k, id]); console.log('arch', k, '->', id); continue; }
+    if (v === 'panel') { await page.evaluate(() => window.DS.openArches()); continue; }
     await page.evaluate(v => window.DS.setView(v), v);
     await page.waitForTimeout(opt.settle * 1000);
     await page.screenshot({ path: path.join(OUT, v + '.png'), timeout: 180000 });
