@@ -68,7 +68,17 @@ current eye). Patches are painted progressively by `paintJobs` (5 ms a frame) th
 - **Winding.** Ground grids built as `I.push(a, b, c, b, d, c)` (b = +x neighbour, c = +z neighbour) face up in these frames;
   the other way is culled from above.
 - **PBR on the sector's giant is overexposed** (albedo 0.32 under the 4.2 star); the visible look comes from the overlay deck.
-- **glTF → Babylon:** mirror z and reverse winding (the converter does this).
+- **glTF → Babylon:** mirror z and reverse winding (the MegaKit converter does this; its pieces draw double-sided, which hides
+  mistakes). For single-sided meshes check by rendering: the moon rocks (mirrored z) need glTF's *original* winding, and their normal
+  maps need `invertNormalMapX`, as Babylon's own glTF loader sets.
+- **Strips laid over the ground** (trails, tracks) must be wound like the ground (+x neighbour, then +z neighbour, seen from above);
+  wound across-then-along a route they face down and are culled. The trails were invisible for this reason until Nov 2026.
+- **Material plugins** (`MaterialPluginBase`, e.g. the moon ground's dust layer `wtDustLayer`): the default only supports GLSL, and
+  adding a GLSL-only plugin to a material on WebGPU (WGSL) throws. Give both languages and return true from `isCompatible`.
+- **StandardMaterial drops vertex-colour alpha** (vColor.a = 1) unless the mesh has vertex alpha (which makes it see-through). To use
+  the alpha as a mask on an opaque mesh, copy it in the vertex shader (`CUSTOM_VERTEX_MAIN_END`), as the dust layer does.
+- **Anisotropic filtering on a broad tiling layer** drew its tile edges as a grid of fine lines at a distance (seen in SwiftShader;
+  unconfirmed on real GPUs). The ground's 7.7 m anti-repeat layer runs without it.
 
 ## Verifying changes
 
