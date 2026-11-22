@@ -4115,7 +4115,7 @@ window.WT_MODELS = {"meta":{"treadmill":{"min":[-0.41,0.0,-0.927],"size":[0.82,1
       for (const [p0, p1] of routes) { const L = Math.hypot(p1.x - p0.x, p1.z - p0.z), t = V((p1.x - p0.x) / L, 0, (p1.z - p0.z) / L), nrm = V(-t.z, 0, t.x), P = [], C = [], U = [], I = [], n = Math.ceil(L);
         for (let i = 0; i <= n; i++) { const sAl = i / n * L, end = smoothM(0, 6, sAl) * smoothM(L, L - 6, sAl), wob = 1.2 * Math.sin(sAl / 23 + p0.x);
           for (const [o, al] of [[-1.7, 0], [-1.0, 1], [1.0, 1], [1.7, 0]]) { const x = p0.x + t.x * sAl + nrm.x * (o + wob), z = p0.z + t.z * sAl + nrm.z * (o + wob); P.push(x, moonH(x, z) + 0.03, z); U.push(o / 2.2 + 0.5, sAl / 3.1); C.push(1, 1, 1, al * end * 0.9); } }
-        for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { const a = i * 4 + j, b = a + 1, c = a + 4, d = c + 1; I.push(a, b, c, b, d, c); }
+        for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { const a = i * 4 + j, b = a + 1, c = a + 4, d = c + 1; I.push(a, c, b, b, c, d); } // b steps across (to the left of the way), c along it: this order faces up
         const N = []; B.VertexData.ComputeNormals(P, I, N); const m = new B.Mesh('moonTrail', scene), vd = new B.VertexData(); vd.positions = P; vd.normals = N; vd.colors = C; vd.uvs = U; vd.indices = I; vd.applyToMesh(m);
         m.hasVertexAlpha = true; m.useVertexColors = true; moonPart(m, sm, moonBase); trails.push(m); } }
     // Machines: two bucket-wheel excavators skimming the field in rows, and a hauler rover taking loads to the plant's hopper
