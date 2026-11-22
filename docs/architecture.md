@@ -26,7 +26,7 @@ mark the build phases; `/* ---------- Title ---------- */` comments mark section
 | Labels, views | HTML labels over the scene; `VIEWS[name]` camera targets (`r/target`, or `eye/up/target` for tilted frames) wired to `data-view` buttons |
 | First person | `fp` object: rooms (`rooms.deck`, pods, `rooms.cyl` the Mandjet, `rooms.aman`, `rooms.moon`), walking, jumping, spin gravity, hoverbike |
 | Aman (mothballed) | The Titan-like moon's summit: a terrain tile far from the sector |
-| The moon base | `MOON_O`, `moonFrame` (up = the site's vertical), `moonH(x, z)` terrain, `buildMoon()` (built on first visit), `updateMoon()` per frame, `skyEye` (how the sky is drawn from the base) |
+| The moon base | `MOON_O`, `moonFrame` (up = the site's vertical), `moonH(x, z)` terrain, `buildMoon()` (built on first visit), `updateMoon()` per frame, `skyEye.on` (the sky is drawn from the moon) |
 | Sector as data | `SECTOR` pieces (built flags), `PARTS`, `CENTERS`, `PROJECTS` (campaign), `PIECE_ECON`, `TRIP_PAY`, `movers` |
 | Ring rubble, ice works, helium-3 depot | World-space pieces near the sector; `DIVES` drive the scooper dive streaks |
 | Loop, performance, review capture | Render loop, perf readout (P) and benchmark, the review-sheet capture (15 fixed views) |
@@ -34,10 +34,18 @@ mark the build phases; `/* ---------- Title ---------- */` comments mark section
 
 ## The sky stage (the gas giant, its layers, the rings, the sky moon)
 
-Distant bodies "ride with the camera": each frame the giant is placed at the camera position plus a fixed offset
-(`GG_DIR * GG_DIST - RING_N * skyRingH(cp)`, or `skyEye.off` at the moon base), sized so its angle on the sky is right.
-In the giant's frame (`ringQuat`: X = RING_N × GG_DIR0, Y = RING_N, Z = GG_DIR0), latitude/longitude follow
-`x = cos la cos lo, y = sin la, z = cos la sin lo`.
+Distant bodies "ride with the camera" as a scaled copy of the planetary system. `SYS` holds the system frame in km: the giant's
+centre at the origin, axes X = RING_N × GG_DIR0, Y = RING_N, Z = GG_DIR0 (the giant's frame, `ringQuat`), the sector at
+61,693 km on −Z, the moon's centre 2.02 giant radii out (radius 1,062 km). World axes are the same at every stage, so `toSys` and
+`fromSys` convert directions everywhere. Each frame `skyEyeAt(cp)` turns the camera position into an eye in that frame (at the
+moon: the moon's centre plus your offset from it; in the sector: the sector's anchor lifted by `skyRingH`, the height above the
+ring plane exaggerated ~500× so the rings read as a plane). From it, `SKY` gets the scale `SKY.k` (sky units per km; 0.0486
+normally, shrunk only if the rings' far edge would pass the stars), `SKY.off` (camera to giant centre, world, sky units) and
+`SKY.moonHidden` (the eye is on the moon, whose ground stands in for it). `skyAt(cp, mesh)` places any body centred on the giant;
+the sky moon adds its offset times `SKY.scale`. The limb and haze are rebaked by the same observer when the bake eye moves more
+than 0.05° or 0.1% (in the sector the bake eye leaves out the exaggerated lift, as it always did). A new stage (the trip) only
+needs to give `skyEyeAt` another case.
+Latitude/longitude on the giant follow `x = cos la cos lo, y = sin la, z = cos la sin lo`.
 
 Layers over the giant, in draw order (`alphaIndex`), all `disableDepthWrite`, 1% of the radius above the cloud tops:
 1 cloud deck (unlit, light painted in by `litS`), 2 the storm (PBR), 3 grey/white cloud streaks and cirrus bands (deck
@@ -60,10 +68,26 @@ current eye). Patches are painted progressively by `paintJobs` (5 ms a frame) th
 - **Winding.** Ground grids built as `I.push(a, b, c, b, d, c)` (b = +x neighbour, c = +z neighbour) face up in these frames;
   the other way is culled from above.
 - **PBR on the sector's giant is overexposed** (albedo 0.32 under the 4.2 star); the visible look comes from the overlay deck.
-- **glTF → Babylon:** mirror z and reverse winding (the converter does this).
+- **glTF → Babylon:** mirror z and reverse winding (the MegaKit converter does this; its pieces draw double-sided, which hides
+  mistakes). For single-sided meshes check by rendering: the moon rocks (mirrored z) need glTF's *original* winding, and their normal
+  maps need `invertNormalMapX`, as Babylon's own glTF loader sets.
+- **Strips laid over the ground** (trails, tracks) must be wound like the ground (+x neighbour, then +z neighbour, seen from above);
+  wound across-then-along a route they face down and are culled. The trails were invisible for this reason until Nov 2026.
+- **Material plugins** (`MaterialPluginBase`, e.g. the moon ground's dust layer `wtDustLayer`): the default only supports GLSL, and
+  adding a GLSL-only plugin to a material on WebGPU (WGSL) throws. Give both languages and return true from `isCompatible`.
+- **StandardMaterial drops vertex-colour alpha** (vColor.a = 1) unless the mesh has vertex alpha (which makes it see-through). To use
+  the alpha as a mask on an opaque mesh, copy it in the vertex shader (`CUSTOM_VERTEX_MAIN_END`), as the dust layer does.
+- **Anisotropic filtering on a broad tiling layer** drew its tile edges as a grid of fine lines at a distance (seen in SwiftShader;
+  unconfirmed on real GPUs). The ground's 7.7 m anti-repeat layer runs without it.
 
 ## Verifying changes
 
-`python3 tools/check.py` checks the main script parses and the data blocks are intact. It doesn't render. The project has relied on
-screenshots and review sheets from the browser for visual checks; a headless Chromium (Playwright with SwiftShader WebGL) can load
-the page and capture fixed views if you want automated screenshots.
+`python3 tools/check.py` checks the main script parses and the data blocks are intact. It doesn't render.
+
+`node tools/shots.js [shots...]` renders headless (Playwright + Chromium, SwiftShader WebGL): it waits for the sky to finish
+painting, records console errors, and saves one screenshot per shot plus `report.json` to `shots/` (see the header of the script
+for shot names: views, walks, review poses, aimed shots). It takes about 10 minutes for the default nine shots, because software
+WebGL draws about one frame every two seconds. `python3 tools/compare_shots.py shots/before shots/after` compares two runs: how far
+the giant, moon and rings moved on the sky (from `WT_DEBUG.skyProbe`), the limb and haze shading, and the pixels. Screenshots of
+the same view never match exactly between runs (ships move, the clock runs), so the sky numbers are the precise check.
+`window.WT_DEBUG` holds the read-only hooks the harness uses; nothing in the game reads it.

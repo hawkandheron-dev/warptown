@@ -6,3 +6,5 @@ raw/
 *.blend
 .DS_Store
 node_modules/
+tools/.cache/
+shots/
