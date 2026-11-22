@@ -1,0 +1,8 @@
+# What Cloudflare leaves out when it publishes the site (same syntax as .gitignore).
+# The game is the single file index.html; everything else in the repo is for working on it.
+assets/
+tools/
+docs/
+shots/
+*.md
+.gitignore

@@ -12,6 +12,9 @@ texture embedded. No build step.
 Open `index.html` in a desktop browser with WebGL 2, or serve the folder (`python3 -m http.server`) and open
 http://localhost:8000. The first load paints textures for a few seconds; the gas giant's layers fill in over about 10 s.
 
+**Deploying.** Cloudflare Workers Builds publishes `main` on every merge. `.assetsignore` keeps the published site to the game
+itself (`index.html`); the asset library, tools and docs stay in the repo only.
+
 **Controls.** The side panel has camera views (grouped by area), walks, the campaign and the sector's pieces. Drag to orbit,
 scroll to zoom, click a label to fly there. Walking: W/A/S/D or arrows, mouse to look, Space to jump, B for the hoverbike in
 the Mandjet. P shows performance; F is full screen. "Capture review sheet" grabs 15 fixed views.
