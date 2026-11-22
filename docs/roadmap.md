@@ -1,4 +1,7 @@
-# Roadmap: travel between the sector and the moon (agreed Nov 20, 2026)
+# Roadmap: travel between the sector and Eressea (agreed Nov 20, 2026)
+
+Names: the gas giant is Ilmaren; the moon (in the rings' gap, with the base) is Eressea. In code they're still `GG_*` / `gg` and
+`MOON_*` / `moon`.
 
 Free flight is a much later feature. Travel is on rails; first-person walking and the hoverbike stay limited to bounded areas
 within a stage. With rails, there's no need for a floating origin across the whole world: the game switches between stages at
@@ -23,3 +26,13 @@ Before step 1, rebuild a startup test harness (load the page headless, check for
 Babylon's own Large World Rendering is in 9.0, still experimental, with known limits on shadows, billboard/infinite-distance
 modes and parented cameras, so it doesn't suit this project yet (the sky sphere uses infinite distance and the Mandjet views
 parent the camera to the drum).
+
+## Later (requested, not yet scheduled)
+
+- **A library / study in a habitat on Eressea:** well furnished and well textured. Done (Nov 2026) as the study dome: a geodesic
+  glass roof of hexagonal panels (and pentagons) over a walnut floor, low bookcases round the knee wall, a reading circle facing
+  Ilmaren, a desk, a reading table, plants and lamps. Next: better armchairs (Poly Haven's scanned armchair), varied shelves, a
+  person reading, and the map of Eressea back on a wall (it hung in the first version, in the south module). Candidates in `assets/library/`: the leathers,
+  carpet and acoustic foam; Poly Haven's armchair and desk lamp; a Rocketbox character reading at a desk (the seated and desk clips).
+  The furniture models already in the page (Kenney, KayKit, MegaKit) can fill the shelves.
+- **People:** a few Rocketbox crew in the dining hall and around the base, each re-converted at 512 px textures to fit the budget.
