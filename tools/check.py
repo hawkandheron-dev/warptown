@@ -27,5 +27,6 @@ if i >= 0:
     j = html.index('</script>', i); src = html[i + len('window.WT_MOONROCKS = '):j]; d = json.loads(src[:src.rfind('};') + 1])
     print(f"WT_MOONROCKS: {len(d['rocks'])} rocks, {sum(r['ni'] // 3 for r in d['rocks'])} triangles in all")
 else: print('WT_MOONROCKS: not present (faceted stones are used)')
+print('WT_STUDY:', 'present' if 'window.WT_STUDY = ' in html else 'not present (the study uses plain colours)')
 print(f'page size: {len(html.encode("utf8")) / 1e6:.2f} MB')
 sys.exit(0 if ok else 1)
