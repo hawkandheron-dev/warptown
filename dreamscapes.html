@@ -226,7 +226,7 @@ S.skyVertexShader = `precision highp float; attribute vec3 position; uniform mat
 void main(){ vD = position; gl_Position = worldViewProjection * vec4(position, 1.0); }`;
 S.skyFragmentShader = `precision highp float; varying vec3 vD;
 uniform vec3 zen, hor, gnd, sunDir, sunCol, gDir, gPole, gA, gB, gC, gStormCol, gHaze, m2Pos, m2Col; uniform vec4 gStorm;
-uniform float sunSize, glow, stars, neb, aur, mode, time, gDist, clouds, gBandF, gSpin, gRing, m2R, gTexOn, mwOn, hhOn, hhTan; uniform sampler2D gTex, mwTex, hhTex;
+uniform float sunSize, glow, stars, neb, aur, mode, time, gDist, clouds, gBandF, gSpin, gRing, m2R, gTexOn, mwOn, hhOn, hhTan, gDiscTan; uniform sampler2D gTex, mwTex, hhTex;
 uniform vec3 hhDir, hhR, hhU, ringCol; uniform sampler2D pnTex; uniform float pnOn, pnShift;
 ${GLSL_NOISE}
 void main(){
@@ -293,7 +293,11 @@ void main(){
       if (m2R > 0.0) { vec3 q = m2Pos - p; float tq = dot(q, sunDir); if (tq > 0.0 && length(q - sunDir * tq) < m2R) lit *= 0.04; }   // the small moon's shadow
       float mu = max(dot(n, -d), 0.0);
       vec3 gc = alb * lit * (0.3 + 0.7 * pow(mu, 0.5)) * 0.95;
-      if (gTexOn > 0.5) {   // a global cylindrical map (longitude across, latitude up), turning with the planet
+      if (gTexOn > 1.5) {   // a picture of the giant taken from where you stand (its light already in it), mapped as that camera saw it
+        vec3 Rv = normalize(cross(vec3(0.0, 1.0, 0.0), gDir)), Uv = cross(gDir, Rv);
+        vec2 uv = vec2(dot(d, Rv), dot(d, Uv)) / dot(d, gDir) / gDiscTan * 0.5 + 0.5;
+        gc = texture2D(gTex, uv).rgb;
+      } else if (gTexOn > 0.5) {   // a global cylindrical map (longitude across, latitude up), turning with the planet
         vec2 uv = vec2(fract(lon / 6.2832), asin(clamp(lat, -1.0, 1.0)) / 3.14159 + 0.5);   // the map's seam (lon 0) is on the far side
         vec3 tex = texture2D(gTex, uv).rgb;
         gc = tex * lit * (0.35 + 0.65 * pow(mu, 0.45)) * 1.1;
@@ -749,7 +753,7 @@ function buildVista(w, arch) {
   const root = new BABYLON.TransformNode('vista-' + arch, scene); root.rotation.y = arch * STEP;
   const meshes = [], mats = [];
   const sky = BABYLON.MeshBuilder.CreateSphere('sky-' + w.id, { diameter: 140000, segments: 32, sideOrientation: BABYLON.Mesh.BACKSIDE }, scene);
-  const sm = shader('sky', ['worldViewProjection', 'zen', 'hor', 'gnd', 'sunDir', 'sunCol', 'sunSize', 'glow', 'stars', 'neb', 'aur', 'mode', 'clouds', 'time', 'gDir', 'gPole', 'gDist', 'gA', 'gB', 'gC', 'gStormCol', 'gHaze', 'gStorm', 'gBandF', 'gSpin', 'gRing', 'm2Pos', 'm2R', 'm2Col', 'gTexOn']);
+  const sm = shader('sky', ['worldViewProjection', 'zen', 'hor', 'gnd', 'sunDir', 'sunCol', 'sunSize', 'glow', 'stars', 'neb', 'aur', 'mode', 'clouds', 'time', 'gDir', 'gPole', 'gDist', 'gA', 'gB', 'gC', 'gStormCol', 'gHaze', 'gStorm', 'gBandF', 'gSpin', 'gRing', 'm2Pos', 'm2R', 'm2Col', 'gTexOn', 'gDiscTan']);
   const s = w.sky, sunDir = dirAt(0, s.sun[0], s.sun[1]);
   sm.setVector3('zen', v3(s.zen)); sm.setVector3('hor', v3(s.hor)); sm.setVector3('gnd', v3(s.gnd)); sm.setVector3('sunDir', sunDir); sm.setVector3('sunCol', v3(s.sunCol));
   for (const [key, def] of [['sunSize', 0.01], ['glow', 0.5], ['stars', 0], ['neb', 0], ['aur', 0], ['mode', 0], ['clouds', 0]]) sm.setFloat(key, s[key] ?? def);
@@ -762,7 +766,7 @@ function buildVista(w, arch) {
   sm.setVector3('gDir', gDir); sm.setVector3('gPole', gPole); sm.setFloat('gDist', g.dist); sm.setFloat('time', 0);
   for (const [u, key] of [['gA', 'A'], ['gB', 'B'], ['gC', 'C'], ['gStormCol', 'stormCol'], ['gHaze', 'haze']]) sm.setVector3(u, v3(g[key]));
   sm.setVector4('gStorm', new BABYLON.Vector4(...g.storm)); sm.setFloat('gBandF', g.bandF); sm.setFloat('gSpin', g.spin); sm.setFloat('gRing', g.ring);
-  sm.setTexture('gTex', g.tex ? jupiterTex() : dummyTex()); sm.setFloat('gTexOn', g.tex ? 1 : 0);
+  sm.setTexture('gTex', g.disc ? assetTex(g.disc) : g.tex ? jupiterTex() : dummyTex()); sm.setFloat('gTexOn', g.disc ? 2 : g.tex ? 1 : 0); sm.setFloat('gDiscTan', Math.tan((g.discFov || 1.2) / 2));
   if (g.lift) { gPole.subtractInPlace(gDir.scale(g.lift / g.dist)).normalize(); }   // raise the eye above the ring plane (giant radii)
   sm.setVector3('gPole', gPole); sm.setVector3('ringCol', v3(g.ringCol || [0.86, 0.80, 0.70]));
   // Warptown's backdrop (ESO Milky Way, the Horsehead photograph), where the vista asks for it
