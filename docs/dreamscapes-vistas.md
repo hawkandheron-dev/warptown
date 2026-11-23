@@ -97,8 +97,17 @@ full spheres with real light, so they can also light the porch.
 | `kloppenheim_02_puresky`, `kloppenheim_07_puresky` | 24K | Clear night skies (good under an aurora layer) |
 | `blue_lagoon_night`, `blouberg_sunrise_1`, `pink_sunrise` | 16K | Sea at night, sea at sunrise |
 
-No free summit-of-Everest sphere has turned up yet. Options: a commercial HDRI, a painted panorama, or keep Everest
-procedural and improve it.
+No free summit-of-Everest sphere has turned up yet, and the mountain needn't be Everest. Poly Haven has nothing from
+Scotland (its nearest are the Dublin hills: `ticknock_02`, a moorland hilltop). Wikimedia Commons has wide Scottish strips
+but no full spheres found so far: "Glen Coe Panorama.png" (30,000 × 7,765) and Stefan Krause's "Isle Of Skye A863 The
+Cuillins.jpg" (9,968 × 4,571); licences not yet checked.
+
+The stronger route for a Highland arch is real terrain: [OS Terrain 50](https://docs.os.uk/os-downloads/height-and-imagery/os-terrain-50)
+is Ordnance Survey's free 50 m elevation grid of Great Britain (Open Government Licence, about 157 MB for the whole
+country, no registration). Built with the existing terrain renderer, a porch could stand on a real summit with the real
+glens, lochs and ridges around it. Candidates: Buachaille Etive Mòr over Rannoch Moor and Glen Coe; Ben Nevis
+(1,345 m, often above a cloud inversion); Sgùrr Alasdair in the Black Cuillin of Skye, with the sea and the Small Isles.
+The same approach works anywhere with the free global Copernicus 30 m elevation model.
 
 ## Not yet searched
 
