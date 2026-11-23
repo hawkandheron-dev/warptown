@@ -29,9 +29,17 @@ separate from the game so `index.html` stays untouched. Same stack: one HTML fil
 | 2 | Aurora tundra | Placeholder |
 | 3 | Night sea | Placeholder |
 | 4 | The lagoon at dusk (where the real Palace's own view would go) | Placeholder |
-| 5 | Misty forest | Placeholder |
-| 6 | Salt flat | Placeholder |
-| 7 | Everest summit, above a cloud sea | First pass |
+| 5 | Everest summit, above a cloud sea | First pass |
+| 6 | The Black Cuillin: Sgùrr Alasdair, Skye, at sunset | Real terrain (OS Terrain 50) |
+| 7 | Buachaille Etive Mòr: Stob Dearg over Rannoch Moor, a November afternoon | Real terrain (OS Terrain 50) |
+| (spare) | Misty forest, salt flat | Placeholders, still in the picker |
+
+## Real terrain
+
+The Highland vistas use Ordnance Survey's free 50 m elevation grid, baked by `tools/bake_os_terrain.py`. Each arch looks
+along a chosen bearing (`faceAz`); the ground is levelled only within 60 m of the summit for the building, and the
+Earth's curvature (with the usual refraction allowance) lowers the far hills. Lochs are found as flat patches in the grid.
+The same bake works for any British hill; elsewhere, the free global Copernicus 30 m model would do the same job.
 
 ## Ideas noted for later
 

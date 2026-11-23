@@ -30,3 +30,10 @@ and a line in the About section.
 | Spacesuits (EMU, Z2), astronaut, helmet, RASSOR, Space Exploration Vehicle, Robonaut 2, Apollo LM, Viking, habitat demo unit, DSN dish, Canadarm, EVA tools | NASA 3D Resources (github.com/nasa/NASA-3D-Resources), simplified | NASA media guidelines: credit NASA; no NASA insignia or implied endorsement |
 | 27 people and 48 animation clips | Microsoft Rocketbox Avatar Library (github.com/microsoft/Microsoft-Rocketbox), converted to GLB | MIT: "Copyright (c) 2020 Microsoft" (licence in `assets/library/characters/rocketbox/LICENSE.md`) |
 | Moon elevation (LOLA, 16 ppd) and colour (LROC, 8K) | NASA Scientific Visualization Studio, CGI Moon Kit (https://svs.gsfc.nasa.gov/4720) | NASA media; credit NASA SVS |
+
+## Dreamscapes: Highland terrain
+
+- **OS Terrain 50** (Ordnance Survey), ASCII grid download for GB, May 2026 release. Open Government Licence v3.0.
+  Attribution: "Contains OS data © Crown copyright and database right 2026". Baked by `tools/bake_os_terrain.py` into
+  `assets/processed/ds_terrain.js` (Stob Dearg of Buachaille Etive Mòr, and Sgùrr Alasdair in the Black Cuillin; 12 km at
+  50 m and 64 km at 100 m around each summit) and embedded in `dreamscapes.html`. The credit is shown in the Arches panel.
