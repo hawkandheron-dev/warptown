@@ -26,13 +26,13 @@ separate from the game so `index.html` stays untouched. Same stack: one HTML fil
 | --- | --- | --- |
 | 0 | Eressea: Ilmaren 2.02 radii away (about 60° of sky), the rings edge-on as a line because the moon sits in their gap, a nebula | First pass; replace with a panorama captured from the game |
 | 1 | Sahara at golden hour | First pass |
-| 2 | Aurora tundra | Placeholder |
-| 3 | Night sea | Placeholder |
+| 2 | Amalthea: Jupiter 46° across from 2.54 of its radii, the Great Red Spot, Io's shadow; red rock, a horizon about 500 m away | First pass |
+| 3 | Europa, after the "Europa View" scene in Erik Wernquist's *Wanderers*: Jupiter 12° across (true size), Io's shadow on it; ice with reddish cracks. Zoom (scroll, + / −) frames it as a long lens would | First pass |
 | 4 | The lagoon at dusk (where the real Palace's own view would go) | Placeholder |
 | 5 | Everest summit, above a cloud sea | First pass |
 | 6 | The Black Cuillin: Sgùrr Alasdair, Skye, at sunset | Real terrain (OS Terrain 50) |
 | 7 | Buachaille Etive Mòr: Stob Dearg over Rannoch Moor, a November afternoon | Real terrain (OS Terrain 50) |
-| (spare) | Misty forest, salt flat | Placeholders, still in the picker |
+| (spare) | Aurora tundra, night sea, misty forest, salt flat | Placeholders, still in the picker |
 
 ## Real terrain
 

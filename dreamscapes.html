@@ -34,7 +34,7 @@
 <body>
 <canvas id="c"></canvas>
 <div id="loading">Building the rotunda…</div>
-<div id="hud"><h1>Dreamscapes</h1><div class="sub">Palace of Fine Arts rotunda, placeholder. Drag to look; WASD / arrows, or drag on the left half of a touch screen, to walk.</div></div>
+<div id="hud"><h1>Dreamscapes</h1><div class="sub">Palace of Fine Arts rotunda, placeholder. Drag to look; WASD / arrows, or drag on the left half of a touch screen, to walk; scroll or + / &minus; to zoom.</div></div>
 <div id="facing"></div>
 <div id="arches" hidden>
   <h2>What each arch opens onto</h2>
@@ -52,6 +52,8 @@
   <button data-view="passage">Passage</button>
   <button data-view="across">Across</button>
   <button data-view="sahara">Sahara desk</button>
+  <button data-view="amalthea">Amalthea</button>
+  <button data-view="europa">Europa</button>
   <button data-view="buachaille">Buachaille</button>
   <button data-view="cuillin">Cuillin</button>
   <button data-view="everest">Everest</button>
@@ -198,7 +200,8 @@ void main(){ vec3 n = normalize(vN); if (dot(n, cam - vP) < 0.0) n = -n;
 S.skyVertexShader = `precision highp float; attribute vec3 position; uniform mat4 worldViewProjection; varying vec3 vD;
 void main(){ vD = position; gl_Position = worldViewProjection * vec4(position, 1.0); }`;
 S.skyFragmentShader = `precision highp float; varying vec3 vD;
-uniform vec3 zen, hor, gnd, sunDir, sunCol, gDir, gPole; uniform float sunSize, glow, stars, neb, aur, mode, time, gDist, clouds;
+uniform vec3 zen, hor, gnd, sunDir, sunCol, gDir, gPole, gA, gB, gC, gStormCol, gHaze, m2Pos, m2Col; uniform vec4 gStorm;
+uniform float sunSize, glow, stars, neb, aur, mode, time, gDist, clouds, gBandF, gSpin, gRing, m2R;
 ${GLSL_NOISE}
 void main(){
   vec3 d = normalize(vD); float y = d.y;
@@ -228,30 +231,40 @@ void main(){
     float rays = 0.55 + 0.45 * sin(u * 90.0 + 8.0 * fbm(vec3(u * 6.0, time * 0.05, 0.0)));
     c += aur * band * rays * mix(vec3(0.1, 0.9, 0.45), vec3(0.6, 0.2, 0.7), smoothstep(0.1, 0.25, y - fold));
   }
-  if (mode > 0.5) {    // Ilmaren from Eressea: the moon sits in the rings' gap, so the rings are a thin line across the whole sky
+  if (mode > 0.5) {    // a giant planet, drawn by ray-tracing a sphere gDist of its radii away (units below are the giant's radius)
     float rb = abs(dot(d, gPole));
-    float ringLine = smoothstep(0.0035, 0.0, rb) * (0.6 + 0.4 * fbm(d * 30.0));
-    float b = dot(d, gDir) * gDist, disc = b * b - (gDist * gDist - 1.0);
-    if (disc > 0.0 && b > 0.0) {  // ray meets the giant (unit radius, gDist radii away)
-      vec3 p = d * (b - sqrt(disc)), n = normalize(p - gDir * gDist);
+    float ringLine = gRing * smoothstep(0.0035, 0.0, rb) * (0.6 + 0.4 * fbm(d * 30.0));   // rings seen edge-on, from inside their plane
+    vec3 G = gDir * gDist;
+    float b = dot(d, gDir) * gDist, disc = b * b - (gDist * gDist - 1.0), tG = disc > 0.0 && b > 0.0 ? b - sqrt(disc) : 1e9;
+    float bm = dot(d, m2Pos), dm = bm * bm - (dot(m2Pos, m2Pos) - m2R * m2R), tM = m2R > 0.0 && dm > 0.0 && bm > 0.0 ? bm - sqrt(dm) : 1e9;
+    if (tG < 1e8 && tG < tM) {
+      vec3 p = d * tG, n = normalize(p - G);
       vec3 X = normalize(cross(gPole, gDir)), Y = cross(X, gPole);
-      float ca = cos(time * 0.003), sa = sin(time * 0.003); vec3 Xr = X * ca + Y * sa, Yr = Y * ca - X * sa;   // the giant turns slowly
+      float ca = cos(time * gSpin), sa = sin(time * gSpin); vec3 Xr = X * ca + Y * sa, Yr = Y * ca - X * sa;   // the giant turns
       float lat = dot(n, gPole), lon = atan(dot(n, Xr), dot(n, Yr)), px = dot(n, Xr), py = dot(n, Yr);
       float w = fbm(vec3(px * 2.5, lat * 9.0, py * 2.5)), w2 = fbm(vec3(px * 9.0, lat * 30.0, py * 9.0));   // noise on the sphere itself: no seam
-      float bands = sin(lat * 26.0 + 2.4 * w + 0.6 * w2);
-      vec3 alb = mix(vec3(0.13, 0.33, 0.39), vec3(0.46, 0.70, 0.68), 0.5 + 0.5 * bands);
-      alb = mix(alb, vec3(0.80, 0.88, 0.84), smoothstep(0.62, 0.85, w2) * 0.5);
-      float st = length(vec2((lon - 0.6) * 1.6, (lat + 0.32) * 5.0));             // a long-lived storm
-      alb = mix(alb, vec3(0.86, 0.9, 0.82), smoothstep(0.35, 0.0, st) * (0.6 + 0.4 * w2));
+      float bands = sin(lat * gBandF + 2.4 * w + 0.6 * w2);
+      vec3 alb = mix(gA, gB, smoothstep(-0.65, 0.65, bands));   // belts and zones with firmer edges
+      alb = mix(alb, gC, smoothstep(0.62, 0.85, w2) * 0.5);
+      float st = length(vec2((lon - gStorm.x) * gStorm.z, (lat - gStorm.y) * gStorm.w));   // a long-lived storm
+      alb = mix(alb, gStormCol, smoothstep(0.35, 0.0, st) * (0.6 + 0.4 * w2));
+      alb = mix(alb, alb * vec3(0.8, 0.82, 0.9), smoothstep(0.65, 0.92, abs(lat)));        // greyer poles
       float NL = dot(n, sunDir), lit = smoothstep(-0.06, 0.35, NL);
       float s = -dot(n, gPole) / dot(sunDir, gPole); float rr = length(n + sunDir * s);    // ring shadow across the cloud tops
-      if (s > 0.0 && ((rr > 1.25 && rr < 1.92) || (rr > 2.12 && rr < 2.6))) lit *= 0.45 + 0.25 * fbm(vec3(rr * 40.0));
+      if (gRing > 0.0 && s > 0.0 && ((rr > 1.25 && rr < 1.92) || (rr > 2.12 && rr < 2.6))) lit *= 0.45 + 0.25 * fbm(vec3(rr * 40.0));
+      if (m2R > 0.0) { vec3 q = m2Pos - p; float tq = dot(q, sunDir); if (tq > 0.0 && length(q - sunDir * tq) < m2R) lit *= 0.04; }   // the small moon's shadow
       float mu = max(dot(n, -d), 0.0);
       vec3 gc = alb * lit * (0.3 + 0.7 * pow(mu, 0.5)) * 0.95;
-      gc += vec3(0.25, 0.55, 0.65) * pow(1.0 - mu, 4.0) * smoothstep(-0.2, 0.4, NL) * 0.6;   // haze at the lit limb
-      gc += vec3(0.010, 0.018, 0.022);                                                     // faint night side
+      gc += gHaze * pow(1.0 - mu, 4.0) * smoothstep(-0.2, 0.4, NL) * 0.6;                 // haze at the lit limb
+      gc += gHaze * 0.03;                                                                  // faint night side
       c = gc;
       ringLine *= smoothstep(-0.1, 0.2, dot(n, sunDir)) * 0.9 + 0.1;
+    } else if (tM < 1e8) {   // the small moon (Io): sulphur yellow with dark volcanic spots, lit by the sun
+      vec3 n = normalize(d * tM - m2Pos);
+      float f = fbm(n * 6.0), f2 = fbm(n * 16.0 + 3.0);
+      vec3 alb = mix(m2Col, m2Col * vec3(0.75, 0.55, 0.4), smoothstep(0.5, 0.8, f)) * (1.0 - 0.7 * smoothstep(0.72, 0.8, f2));
+      c = alb * (smoothstep(-0.05, 0.3, dot(n, sunDir)) * 1.05 + 0.02);
+      ringLine = 0.0;
     }
     c += ringLine * vec3(0.78, 0.76, 0.7) * 0.55;
   }
@@ -412,6 +425,19 @@ const VISTAS = [
   { id: 'buachaille', name: 'Buachaille Etive M\u00f2r', note: 'Stob Dearg, 1,022 m, looking over Rannoch Moor', terrain: 'os', site: 'buachaille', faceAz: 62,
     sky: { zen: [0.20, 0.34, 0.58], hor: [0.80, 0.78, 0.74], gnd: [0.5, 0.5, 0.5], sun: [150, 12], sunCol: [1.0, 0.82, 0.6], sunSize: 0.012, glow: 0.6, clouds: 0.75 },
     amb: [0.34, 0.38, 0.46], sunK: 1.1, fog: [0.66, 0.72, 0.82], fogDist: 26000, light: [0.78, 0.68, 0.52], water: [0.05, 0.07, 0.09], mist: [-640, 0.35] },
+  { id: 'amalthea', name: 'Amalthea', note: 'Jupiter 46\u00b0 across, from 181,000 km', terrain: 'moon', bodyR: 83500, hills: 60,
+    regolith: [0.46, 0.25, 0.17], boulder: [0.40, 0.24, 0.18],
+    // Amalthea orbits 2.54 Jupiter radii out, inside Io's orbit; Jupiter spans 46°. The ground is the reddest in the solar system.
+    sky: { mode: 1, zen: [0.003, 0.003, 0.005], hor: [0.006, 0.006, 0.008], gnd: [0.01, 0.01, 0.01], sun: [-120, 20], sunCol: [1.0, 0.98, 0.95], sunSize: 0.0025, glow: 0.12, stars: 1 },
+    giant: { at: [0, 26], dist: 2.54, tilt: 8, A: [0.55, 0.37, 0.25], B: [0.93, 0.87, 0.75], C: [0.97, 0.94, 0.88], storm: [-2.8, -0.375, 3.2, 5.0],
+      stormCol: [0.80, 0.42, 0.27], haze: [0.55, 0.62, 0.75], bandF: 21, spin: 1.76e-4, ring: 0, moon: { orbit: 5.9, r: 0.0255, swing: 0.45 } },
+    amb: [0.16, 0.12, 0.09], sunK: 1.0, fog: [0, 0, 0], fogDist: 1e9, light: [0.70, 0.52, 0.38] },
+  { id: 'europa', name: 'Europa', note: 'after Wanderers: Jupiter 12\u00b0 across, Io\u2019s shadow on its clouds', terrain: 'ice',
+    // From Europa (9.39 Jupiter radii out) Jupiter is 12° across: 24 Moons wide. Io sits sunward of it, its shadow on the clouds.
+    sky: { mode: 1, zen: [0.003, 0.003, 0.005], hor: [0.006, 0.006, 0.008], gnd: [0.01, 0.01, 0.01], sun: [138, 18], sunCol: [1.0, 0.98, 0.95], sunSize: 0.0025, glow: 0.12, stars: 1 },
+    giant: { at: [4, 17], dist: 9.39, tilt: 12, A: [0.55, 0.37, 0.25], B: [0.93, 0.87, 0.75], C: [0.97, 0.94, 0.88], storm: [-2.8, -0.375, 3.2, 5.0],
+      stormCol: [0.80, 0.42, 0.27], haze: [0.55, 0.62, 0.75], bandF: 21, spin: 1.76e-4, ring: 0, moon: { orbit: 5.9, r: 0.0255, swing: 0.5 } },
+    amb: [0.10, 0.09, 0.08], sunK: 1.7, fog: [0, 0, 0], fogDist: 1e9, light: [0.55, 0.50, 0.45] },
   { id: 'cuillin', name: 'The Black Cuillin', note: 'Sg\u00f9rr Alasdair, 992 m, Isle of Skye', terrain: 'os', site: 'cuillin', faceAz: 8,
     sky: { zen: [0.16, 0.26, 0.50], hor: [0.92, 0.70, 0.52], gnd: [0.5, 0.45, 0.4], sun: [-140, 6], sunCol: [1.0, 0.66, 0.4], sunSize: 0.013, glow: 0.9, clouds: 0.55 },
     amb: [0.30, 0.32, 0.42], sunK: 1.2, fog: [0.72, 0.68, 0.70], fogDist: 22000, light: [0.88, 0.58, 0.40], water: [0.04, 0.07, 0.10], rock: [0.27, 0.25, 0.24] },
@@ -451,8 +477,17 @@ function makeTerrain(w) {
     if (k === 'moon') {                       // regolith plain with craters; hills toward the horizon; the moon's curvature (radius 1,062 km)
       let h = 1.2 * (fbm(x / 30, z / 30) - 0.5) + 6 * (fbm(x / 300, z / 300) - 0.5);
       for (const [cx, cz, cr] of craters) { const d = Math.hypot(x - cx, z - cz) / cr; if (d < 1.6) h += cr * (d < 1 ? -0.18 * (1 - d * d) : 0) + cr * 0.05 * Math.exp(-(((d - 1) / 0.22) ** 2)); }
-      h += smooth(400, 3500, r) * 260 * (ridged(x / 1800, z / 1800) - 0.45);
-      return -0.4 + m * h - r * r / (2 * 1.062e6);
+      h += smooth(400, 3500, r) * (w.hills ?? 260) * (ridged(x / 1800, z / 1800) - 0.45);
+      return -0.4 + m * h - r * r / (2 * (w.bodyR || 1.062e6));   // the curvature of a small world drops the ground fast
+    }
+    if (k === 'ice') {                        // Europa: ice plains crossed by long double ridges, with chaos terrain off toward the horizon
+      let ridge = 0;
+      for (const [ang, L, amp] of [[0.3, 260, 6], [1.4, 420, 9], [2.3, 180, 4], [2.9, 700, 14]]) {
+        const t = (x * Math.cos(ang) + z * Math.sin(ang) + 60 * fbm(x / 900 + ang, z / 900)) / L;
+        ridge += amp * (Math.pow(1 - Math.abs(Math.sin(t * Math.PI)), 18) * 2 - Math.pow(1 - Math.abs(Math.sin(t * Math.PI)), 60));   // a ridge pair with a groove between
+      }
+      const h = ridge + 6 * (fbm(x / 120, z / 120) - 0.5) + smooth(600, 4000, r) * 90 * (ridged(x / 1500, z / 1500) - 0.5);
+      return -0.4 + m * h - r * r / (2 * 1.5608e6);
     }
     if (k === 'dunes') {
       const warp = 3.0 * fbm(x / 500, z / 500), dune = Math.pow(Math.abs(Math.sin((x * 0.55 + z * 0.83) / 85 + warp)), 1.6);
@@ -484,7 +519,12 @@ function makeTerrain(w) {
     const sl = 1 - n[1], NL = Math.max(0, n[0] * sun.x + n[1] * sun.y + n[2] * sun.z);
     let alb;
     const nz = fbm(x / 40, z / 40), nz2 = fbm(x / 7, z / 7);
-    if (k === 'moon') alb = [0.40, 0.39, 0.38].map(c => c * (0.75 + 0.35 * nz + 0.15 * nz2));
+    if (k === 'moon') alb = (w.regolith || [0.40, 0.39, 0.38]).map(c => c * (0.75 + 0.35 * nz + 0.15 * nz2));
+    else if (k === 'ice') {   // bright water ice; reddish-brown salts along the cracks and in the chaos patches
+      const crack = Math.max(smooth(0.66, 0.8, ridged(x / 700, z / 700, 3)), 0.8 * smooth(0.7, 0.82, ridged(x / 260 + 5, z / 260, 2))), chaos = smooth(0.5, 0.66, fbm(x / 1500 + 7, z / 1500));
+      const salt = Math.max(crack, chaos * 0.75) * 0.65;
+      alb = [0.82, 0.84, 0.88].map((c, i) => c * (1 - salt) + [0.58, 0.38, 0.26][i] * salt).map(c => c * (0.85 + 0.2 * nz2));
+    }
     else if (k === 'dunes') alb = [0.88, 0.58, 0.34].map(c => c * (0.88 + 0.2 * nz));
     else if (k === 'tundra') alb = [0.70, 0.76, 0.84].map(c => c * (0.85 + 0.2 * nz));
     else if (k === 'os') {
@@ -578,10 +618,10 @@ function makePorch(w, H_, arch) {
   if (w.terrain === 'moon') {   // scattered boulders
     const R = rng(3), rocks = [];
     for (let i = 0; i < 70; i++) {
-      const rr = 38 + Math.pow(R(), 2) * 260, an = k * STEP + (R() - 0.5) * 2.4, s = 0.2 + Math.pow(R(), 3) * 2.4;
+      const rr = 38 + Math.pow(R(), 2) * (w.bodyR ? 160 : 260), an = k * STEP + (R() - 0.5) * 2.4, s = 0.2 + Math.pow(R(), 3) * 2.4;
       const x = Math.sin(an) * rr, z = Math.cos(an) * rr, b = BABYLON.MeshBuilder.CreateIcoSphere('rock', { radius: 1, subdivisions: 1, flat: true }, scene);
       b.scaling.set(s * (0.8 + R() * 0.6), s * (0.5 + R() * 0.4), s * (0.8 + R() * 0.6)); b.position.set(x, H_(x, z) + s * 0.2, z); b.rotation.set(R(), R() * 6, R());
-      const n = b.getTotalVertices(), cc = []; for (let j = 0; j < n; j++) cc.push(0.36, 0.35, 0.34, 1); b.setVerticesData(BABYLON.VertexBuffer.ColorKind, cc); rocks.push(b);
+      const n = b.getTotalVertices(), cc = []; const bc = w.boulder || [0.36, 0.35, 0.34]; for (let j = 0; j < n; j++) cc.push(bc[0], bc[1], bc[2], 1); b.setVerticesData(BABYLON.VertexBuffer.ColorKind, cc); rocks.push(b);
     }
     const rm = BABYLON.Mesh.MergeMeshes(rocks, true, true); rm.material = merged.material; extra.push(rm);
   }
@@ -595,15 +635,29 @@ function buildVista(w, arch) {
   const root = new BABYLON.TransformNode('vista-' + arch, scene); root.rotation.y = arch * STEP;
   const meshes = [], mats = [];
   const sky = BABYLON.MeshBuilder.CreateSphere('sky-' + w.id, { diameter: 140000, segments: 32, sideOrientation: BABYLON.Mesh.BACKSIDE }, scene);
-  const sm = shader('sky', ['worldViewProjection', 'zen', 'hor', 'gnd', 'sunDir', 'sunCol', 'sunSize', 'glow', 'stars', 'neb', 'aur', 'mode', 'clouds', 'time', 'gDir', 'gPole', 'gDist']);
+  const sm = shader('sky', ['worldViewProjection', 'zen', 'hor', 'gnd', 'sunDir', 'sunCol', 'sunSize', 'glow', 'stars', 'neb', 'aur', 'mode', 'clouds', 'time', 'gDir', 'gPole', 'gDist', 'gA', 'gB', 'gC', 'gStormCol', 'gHaze', 'gStorm', 'gBandF', 'gSpin', 'gRing', 'm2Pos', 'm2R', 'm2Col']);
   const s = w.sky, sunDir = dirAt(0, s.sun[0], s.sun[1]);
   sm.setVector3('zen', v3(s.zen)); sm.setVector3('hor', v3(s.hor)); sm.setVector3('gnd', v3(s.gnd)); sm.setVector3('sunDir', sunDir); sm.setVector3('sunCol', v3(s.sunCol));
   for (const [key, def] of [['sunSize', 0.01], ['glow', 0.5], ['stars', 0], ['neb', 0], ['aur', 0], ['mode', 0], ['clouds', 0]]) sm.setFloat(key, s[key] ?? def);
-  // The ambient on Eressea is mostly giantshine: the lit face of Ilmaren, 60° across, is far brighter than any full moon.
-  // Ilmaren: about 2.02 of its radii from Eressea's centre, so it spans ~60° of sky; its equator (and the rings) tilted 18° to the horizon
-  const gDir = dirAt(0, 6, 21), gPole = BABYLON.Vector3.Cross(gDir, BABYLON.Vector3.Cross(new BABYLON.Vector3(0, 1, 0), gDir)).normalize();
-  const tilt = BABYLON.Quaternion.RotationAxis(gDir, 18 * Math.PI / 180); gPole.rotateByQuaternionToRef(tilt, gPole);
-  sm.setVector3('gDir', gDir); sm.setVector3('gPole', gPole.normalize()); sm.setFloat('gDist', 2.02); sm.setFloat('time', 0);
+  // A giant in the sky (mode 1): where it sits, how far (in its radii), its tilt, palette and spin; Ilmaren's values are the defaults.
+  // The ambient on such moons is mostly giantshine: the giant's lit face is far brighter than any full moon.
+  const g = { at: [6, 21], dist: 2.02, tilt: 18, A: [0.13, 0.33, 0.39], B: [0.46, 0.70, 0.68], C: [0.80, 0.88, 0.84], storm: [0.6, -0.32, 1.6, 5.0],
+    stormCol: [0.86, 0.9, 0.82], haze: [0.25, 0.55, 0.65], bandF: 26, spin: 0.003, ring: 1, ...(w.giant || {}) };
+  const gDir = dirAt(0, g.at[0], g.at[1]), gPole = BABYLON.Vector3.Cross(gDir, BABYLON.Vector3.Cross(new BABYLON.Vector3(0, 1, 0), gDir)).normalize();
+  const tilt = BABYLON.Quaternion.RotationAxis(gDir, g.tilt * Math.PI / 180); gPole.rotateByQuaternionToRef(tilt, gPole); gPole.normalize();
+  sm.setVector3('gDir', gDir); sm.setVector3('gPole', gPole); sm.setFloat('gDist', g.dist); sm.setFloat('time', 0);
+  for (const [u, key] of [['gA', 'A'], ['gB', 'B'], ['gC', 'C'], ['gStormCol', 'stormCol'], ['gHaze', 'haze']]) sm.setVector3(u, v3(g[key]));
+  sm.setVector4('gStorm', new BABYLON.Vector4(...g.storm)); sm.setFloat('gBandF', g.bandF); sm.setFloat('gSpin', g.spin); sm.setFloat('gRing', g.ring);
+  // A second, small moon (Io) placed so its shadow falls on the giant's lit face: it sits on the line from a sunlit cloud-top
+  // point toward the sun, at its real orbital distance from the giant's centre (eye-centred coordinates, giant radii)
+  sm.setFloat('m2R', 0); sm.setVector3('m2Pos', BABYLON.Vector3.Zero()); sm.setVector3('m2Col', v3([0.86, 0.76, 0.38]));
+  if (g.moon) {
+    const G = gDir.scale(g.dist), sub = sunDir.subtract(gPole.scale(BABYLON.Vector3.Dot(sunDir, gPole))).normalize();
+    const toEye = gDir.scale(-1), toward = toEye.subtract(gPole.scale(BABYLON.Vector3.Dot(toEye, gPole))).normalize();
+    const sj = sub.scale(Math.cos(g.moon.swing)).add(toward.scale(Math.sin(g.moon.swing))).normalize();   // the shadow's spot, swung toward us so we see it
+    const k = BABYLON.Vector3.Dot(sj, sunDir), sAlong = -k + Math.sqrt(k * k - 1 + g.moon.orbit * g.moon.orbit);
+    sm.setVector3('m2Pos', G.add(sj).add(sunDir.scale(sAlong))); sm.setFloat('m2R', g.moon.r);
+  }
   sky.material = sm; sky.isPickable = false; sky.alwaysSelectAsActiveMesh = true; meshes.push(sky);
   const terr = makeTerrain(w); meshes.push(terr.mesh);
   const props = makePorch(w, terr.H, arch); meshes.push(...props);
@@ -644,7 +698,7 @@ function configArch(a) {
 function setWhere(k) { if (k === where) return; where = k; for (const a of arches) if (a) configArch(a); }
 
 // Which vista each arch opens onto: remembered in this browser
-const DEFAULT_ARR = ['eressea', 'sahara', 'aurora', 'nightsea', 'lagoon', 'everest', 'cuillin', 'buachaille'];
+const DEFAULT_ARR = ['eressea', 'sahara', 'amalthea', 'europa', 'lagoon', 'everest', 'cuillin', 'buachaille'];
 let arrangement = DEFAULT_ARR.slice();
 try { const saved = JSON.parse(localStorage.getItem('dreamscapes-arches') || 'null'); if (Array.isArray(saved) && saved.length === N && saved.every(id => VISTAS.some(v => v.id === id))) arrangement = saved; } catch (e) {}
 function setVista(k, id) {
@@ -706,6 +760,9 @@ canvas.addEventListener('pointermove', e => {
 const endPtr = e => { if (stick && e.pointerId === stick.id) stick = null; if (look && e.pointerId === look.id) look = null; };
 canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
 
+let zoom = 1;   // 1 = normal lens; up to 4x, like the long lenses that make Jupiter loom in films
+canvas.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.min(4, Math.max(1, zoom * Math.exp(-e.deltaY * 0.0015))); fit(); }, { passive: false });
+addEventListener('keydown', e => { if (e.key === '+' || e.key === '=') { zoom = Math.min(4, zoom * 1.25); fit(); } if (e.key === '-' || e.key === '_') { zoom = Math.max(1, zoom / 1.25); fit(); } });
 let drift = false, idle = 0;
 const driftBtn = document.getElementById('drift');
 function stopDrift() { idle = 0; if (drift) { drift = false; driftBtn.classList.remove('on'); } }
@@ -734,6 +791,8 @@ const VIEWS = {
   across: [[0, EYE, -15], 0.0, -0.18],
   sahara: [[...toW(1, -0.4, 1.35, A + T + PORCH - 3.3)], STEP, -0.02],
   buachaille: [[...toW(7, 1.5, EYE, A + T + PORCH - 1.2)], 7 * STEP - 0.15, 0.12],
+  amalthea: [[...toW(2, 1.5, EYE, A + T + PORCH - 1.2)], 2 * STEP - 0.1, -0.38],
+  europa: [[...toW(3, 1.5, EYE, A + T + PORCH - 1.2)], 3 * STEP - 0.1, -0.05],
   cuillin: [[...toW(6, 1.5, EYE, A + T + PORCH - 1.2)], 6 * STEP - 0.15, 0.12],
   everest: [[...toW(5, 2.5, EYE, A + T + PORCH - 1.4)], 5 * STEP - 0.3, 0.32],
 };
@@ -744,7 +803,7 @@ document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(
 /* ---------- Loop ---------- */
 const facing = document.getElementById('facing');
 let t = 0, lastLabel = '', facingArch = 0;
-function fit() { const portrait = innerHeight > innerWidth; camera.fovMode = portrait ? BABYLON.Camera.FOVMODE_HORIZONTAL_FIXED : BABYLON.Camera.FOVMODE_VERTICAL_FIXED; camera.fov = portrait ? 1.25 : 1.05; }
+function fit() { const portrait = innerHeight > innerWidth; camera.fovMode = portrait ? BABYLON.Camera.FOVMODE_HORIZONTAL_FIXED : BABYLON.Camera.FOVMODE_VERTICAL_FIXED; camera.fov = 2 * Math.atan(Math.tan((portrait ? 1.25 : 1.05) / 2) / zoom); }
 fit(); addEventListener('resize', () => { engine.resize(); fit(); });
 scene.onBeforeRenderObservable.add(() => {
   const dt = Math.min(0.05, engine.getDeltaTime() / 1000); t += dt; idle += dt;
@@ -762,7 +821,7 @@ scene.onBeforeRenderObservable.add(() => {
 });
 engine.runRenderLoop(() => scene.render());
 document.getElementById('loading').remove();
-window.DS = { setView, scene, engine, camera, VIEWS, setVista, openArches: () => archBtn.click() };
+window.DS = { setView, scene, engine, camera, VIEWS, setVista, openArches: () => archBtn.click(), setZoom: z => { zoom = z; fit(); } };
 await scene.whenReadyAsync(); window.DS_READY = true;
 })().catch(e => { console.error(e); const l = document.getElementById('loading'); if (l) l.textContent = 'Error: ' + e.message; });
 </script>

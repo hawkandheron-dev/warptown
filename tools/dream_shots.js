@@ -5,6 +5,7 @@
 //   node tools/dream_shots.js centre desk         just these
 //   node tools/dream_shots.js --size 390x844 --out shots/dream-phone centre
 //   node tools/dream_shots.js cam:high,0,300,0,0,0.4         a free camera: name,x,y,z,yaw,pitch (pitch > 0 looks down)
+//   node tools/dream_shots.js zoom:3 europa                    a longer lens (1 = normal) for the shots that follow
 //   node tools/dream_shots.js vista:0:salt panel centre    put the salt flat in arch 0, open the arch picker, then shoot
 //
 // External files (Babylon.js) are fetched once with curl into tools/.cache and served to Chromium from there.
@@ -49,6 +50,7 @@ function cached(url) {
   for (const v of views) {
     if (v.startsWith('vista:')) { const [, k, id] = v.split(':'); await page.evaluate(([k, id]) => window.DS.setVista(+k, id), [k, id]); console.log('arch', k, '->', id); continue; }
     if (v.startsWith('cam:')) { const [name, ...nums] = v.slice(4).split(','); await page.evaluate(([x, y, z, yaw, pitch]) => { const c = window.DS.camera; c.position.set(x, y, z); c.rotation.set(pitch, yaw, 0); }, nums.map(Number)); await page.waitForTimeout(opt.settle * 1000); await page.screenshot({ path: path.join(OUT, name + '.png'), timeout: 180000 }); console.log('shot', name); continue; }
+    if (v.startsWith('zoom:')) { await page.evaluate(z => window.DS.setZoom(z), +v.slice(5)); continue; }
     if (v === 'panel') { await page.evaluate(() => window.DS.openArches()); continue; }
     await page.evaluate(v => window.DS.setView(v), v);
     await page.waitForTimeout(opt.settle * 1000);
