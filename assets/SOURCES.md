@@ -57,3 +57,5 @@ and a line in the About section.
 - `pano_*.jpg`: Poly Haven HDRIs, tonemapped JPGs resized to 4096 × 2048, CC0: rogland_clear_night, table_mountain_1,
   misty_pines, lago_disola, cape_hill, mossy_forest, horn-koppe_snow, blouberg_sunrise_2, dikhololo_night.
 - `travertine_*.jpg` (Poly Haven "Marble 01") and `plaster_*.jpg` (Poly Haven "Beige Wall 001"): diffuse and OpenGL normal maps at 1K, CC0.
+- `ilmaren_from_eressea.jpg`: Warptown's own finished Ilmaren, rendered by the game headless from Eressea's base
+  (`tools/capture_ilmaren.js`), mapped onto the giant in Dreamscapes' Eressea vista.

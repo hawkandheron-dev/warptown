@@ -1,0 +1,116 @@
+#!/usr/bin/env node
+// Captures Warptown's finished Ilmaren as seen from Eressea's base, for Dreamscapes' Eressea vista:
+//   node tools/capture_ilmaren.js --size 1200x1200   -> shots/ilmaren/ilmaren_capture.png (with --out shots/ilmaren) (then copy to assets/dreamscapes/ilmaren_from_eressea.jpg)
+// Built from tools/shots.js's loading and sky-painting wait; the walking camera is re-aimed at the giant every frame, fov 1.2 rad.
+// Headless screenshot harness for Warptown.
+//
+// Loads index.html in headless Chromium with software WebGL (SwiftShader), waits for the sky to finish painting, reports
+// console errors, then takes one screenshot per shot into shots/ and writes shots/report.json.
+//
+//   node tools/shots.js                       the default set (see DEFAULT below)
+//   node tools/shots.js overview moonbase     just these
+//   node tools/shots.js --size 1600x900 --settle 4 --out shots/before giant
+//
+// A shot is one of:
+//   <name>        a data-view button (overview, sector, moonbase, cylinder, ...)
+//   walk:<name>   a data-walk button (walk:deck, walk:moon, walk:cyl, ...)
+//   review:<n>    pose n (1-15) of the review sheet ("Capture review sheet" in the panel)
+//   giant, giantTele   aliases for review:9 (the giant beyond the station) and review:10 (telephoto)
+//   aim:<view>:giant   an orbit view, then the camera turned to look straight at the giant's centre (or :moon, the sky moon, or
+//                      :sector, the sector's lights seen from afar)
+//
+// --page <file> loads another copy of the page (for example the last commit's, to compare against).
+//
+// The page's external files (Babylon.js from jsDelivr, Google Fonts) are fetched once with curl and cached in tools/.cache,
+// then served to Chromium from there, so runs are repeatable and work offline after the first.
+// Needs Node and Playwright with a Chromium build (no npm install in the repo: it uses the machine's global Playwright).
+
+const path = require('path'), fs = require('fs'), crypto = require('crypto'), { execFileSync } = require('child_process');
+const { chromium } = require('playwright');
+
+const ROOT = '/home/user/warptown';
+const DEFAULT = ['overview', 'giant', 'giantTele', 'sector', 'moonbase', 'walk:deck', 'walk:moon', 'aim:overview:moon', 'aim:moonbase:giant'];
+const ALIAS = { giant: 'review:9', giantTele: 'review:10' };
+
+const args = process.argv.slice(2), opt = { size: '1280x720', settle: 3, out: 'shots', timeout: 600, page: path.join(ROOT, 'index.html'), shots: [] };
+for (let i = 0; i < args.length; i++) {
+  const a = args[i];
+  if (a === '--size') opt.size = args[++i]; else if (a === '--settle') opt.settle = +args[++i]; else if (a === '--out') opt.out = args[++i];
+  else if (a === '--timeout') opt.timeout = +args[++i]; else if (a === '--page') opt.page = path.resolve(args[++i]); else if (a === '--help' || a === '-h') { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 20).join('\n')); process.exit(0); }
+  else opt.shots.push(a);
+}
+if (!opt.shots.length) opt.shots = DEFAULT;
+const [VW, VH] = opt.size.split('x').map(Number), OUT = path.resolve(ROOT, opt.out), CACHE = '/home/user/warptown/tools/.cache';
+fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(CACHE, { recursive: true });
+
+const t0 = Date.now(), secs = () => ((Date.now() - t0) / 1000).toFixed(1) + ' s';
+const log = (...m) => console.log(`[${secs()}]`, ...m);
+
+// External files through a local cache (curl honours the environment's proxy and CA settings; Chromium may not)
+function cached(url) {
+  const key = crypto.createHash('sha1').update(url).digest('hex'), body = path.join(CACHE, key), meta = body + '.json';
+  if (!fs.existsSync(body)) {
+    const hdr = body + '.hdr';
+    execFileSync('curl', ['-sSL', '--fail', '--max-time', '120', '-A', 'Mozilla/5.0 (X11; Linux x86_64) Chrome/130 Safari/537.36', '-D', hdr, '-o', body, url]);
+    const ct = (fs.readFileSync(hdr, 'utf8').match(/^content-type:\s*(.+)$/gim) || []).pop();
+    fs.writeFileSync(meta, JSON.stringify({ url, type: ct ? ct.split(':').slice(1).join(':').trim() : 'application/octet-stream' })); fs.unlinkSync(hdr);
+  }
+  return { body: fs.readFileSync(body), type: JSON.parse(fs.readFileSync(meta, 'utf8')).type };
+}
+
+(async () => {
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
+  const page = await browser.newPage({ viewport: { width: VW, height: VH } });
+  const report = { started: new Date().toISOString(), size: opt.size, errors: [], warnings: [], failedRequests: [], shots: [] };
+  page.on('console', m => { const t = m.type(), line = m.text(); if (t === 'error') { report.errors.push(line); log('console error:', line); } else if (t === 'warning') { report.warnings.push(line); log('console warning:', line); } else if (/Starfield|WebGL|GPU/i.test(line)) log('console:', line); });
+  page.on('pageerror', e => { report.errors.push('page error: ' + (e.stack || e.message)); log('page error:', e.message); });
+  page.on('requestfailed', r => { if (!r.url().startsWith('data:')) report.failedRequests.push(r.url() + ' ' + (r.failure() || {}).errorText); });
+  await page.route(/^https?:\/\//, async route => {
+    try { const { body, type } = cached(route.request().url()); await route.fulfill({ status: 200, body, headers: { 'content-type': type, 'access-control-allow-origin': '*' } }); }
+    catch (e) { log('could not fetch', route.request().url(), e.message); await route.abort(); }
+  });
+
+  log(`loading index.html at ${opt.size}`);
+  await page.goto('file://' + opt.page, { waitUntil: 'load', timeout: 180000 });
+  report.gl = await page.evaluate(() => { try { const g = document.createElement('canvas').getContext('webgl2'), e = g && g.getExtension('WEBGL_debug_renderer_info'); return g ? (e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)) : 'no WebGL 2'; } catch (e) { return String(e); } });
+  log('WebGL renderer:', report.gl);
+
+  // Wait for the sky: skyReady (stars, nebula, giant, rings built) and every paint queue empty (giant passes, overlay patches, moon texture).
+  // The page paints its textures a few milliseconds per frame, and software WebGL makes each frame slow, so while waiting the harness
+  // draws at 1/8 resolution (cheap frames, so the paint jobs get more of them), then restores full resolution for the shots.
+  // Resolution is set to Full through the panel's own control (Auto would step quality down headless, so shots would vary run to run);
+  // re-selecting Full afterwards puts back the page's own full-quality settings.
+  const lowRes = on => page.evaluate(on => { const D = window.WT_DEBUG, sel = document.getElementById('res-mode'); sel.value = 'full'; sel.dispatchEvent(new Event('change'));
+    if (on) D.scene.getEngine().setHardwareScalingLevel(8); }, on);
+  await page.waitForFunction(() => window.WT_DEBUG, null, { timeout: 300000 }); await lowRes(true);
+  let last = '';
+  for (;;) {
+    const st = await page.evaluate(() => { const D = window.WT_DEBUG; const m = document.getElementById('msg'); return D ? { ready: D.skyReady(), left: D.paintLeft(), msg: m ? m.textContent : '', fps: D.scene.getEngine().getFps() } : { ready: false, left: -1, msg: (document.getElementById('msg') || {}).textContent || '', fps: 0 }; });
+    const line = `sky ready: ${st.ready}, paint jobs left: ${st.left}, ${st.fps.toFixed(1)} fps${st.msg ? ', "' + st.msg + '"' : ''}`;
+    if (line.replace(/[\d.]+ fps/, '') !== last.replace(/[\d.]+ fps/, '')) { log(line); last = line; }
+    if (st.ready && st.left === 0) break;
+    if ((Date.now() - t0) / 1000 > opt.timeout) { log('timed out waiting for the sky'); report.errors.push('timed out waiting for the sky to paint'); break; }
+    // Run the page's own painters for a couple of seconds between frames (they'd otherwise get ~8 ms a frame at ~1 frame a second)
+    await page.evaluate(() => { const D = window.WT_DEBUG, t = performance.now(); if (!D.painters.length) return; while (performance.now() - t < 2000 && D.paintLeft() > 0) for (const f of D.painters) f(); });
+    await page.waitForTimeout(300);
+  }
+  report.skyPaintedAfter = secs();
+  await lowRes(false);
+  report.perf = await page.evaluate(() => window.WT_DEBUG ? { phases: WT_DEBUG.perf.phases.map(([n, t]) => [n, Math.round(t)]), events: Object.fromEntries(Object.entries(WT_DEBUG.perf.events).map(([k, v]) => [k, Math.round(v)])) } : null);
+  // Hide the panel's pressed-state focus ring and the cursor-follow hints so they don't vary between runs
+  await page.addStyleTag({ content: '*:focus { outline: none !important; }' });
+
+  const frames = n => page.evaluate(n => new Promise(r => { let k = 0; const s = WT_DEBUG.scene, o = s.onAfterRenderObservable.add(() => { if (++k >= n) { s.onAfterRenderObservable.remove(o); r(); } }); }), n);
+  await page.evaluate(() => document.querySelector('button[data-walk="moon"]').click()); await frames(5);
+  await page.addStyleTag({ content: 'canvas { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 2147483647 !important; }' });
+  await page.evaluate(() => WT_DEBUG.scene.getEngine().resize()); await frames(3);
+  const info = await page.evaluate(() => { const D = WT_DEBUG, cam = D.scene.activeCamera, k = D.skyProbe(), dir = new BABYLON.Vector3(...k.gg).normalize(), eye = (cam.globalPosition || cam.position).clone();
+    cam.fov = 1.2; cam.fovMode = BABYLON.Camera.FOVMODE_VERTICAL_FIXED; D.scene.onBeforeCameraRenderObservable.add(c => { if (c !== cam) return; const e = (c.globalPosition || c.position).clone(), k2 = D.skyProbe(); c.fov = 1.2; c.setTarget(e.add(new BABYLON.Vector3(...k2.gg).normalize().scale(50))); }); return { gg: k.gg, up: cam.upVector.asArray(), canvas: [D.scene.getEngine().getRenderWidth(), D.scene.getEngine().getRenderHeight()] }; });
+  console.log('aim', JSON.stringify(info));
+  await frames(3);
+  for (let k = 0; k < 120 && await page.evaluate(() => WT_DEBUG.paintLeft()) > 0; k++) { await page.evaluate(() => { const t = performance.now(); while (performance.now() - t < 1500 && WT_DEBUG.paintLeft() > 0) for (const f of WT_DEBUG.painters) f(); }); await page.waitForTimeout(300); }
+  await frames(3);
+  await page.screenshot({ path: path.join(OUT, 'ilmaren_capture.png'), timeout: 900000 });
+  console.log('captured');
+  await browser.close();
+})().catch(e => { console.error(e); process.exit(2); });
