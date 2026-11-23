@@ -1,0 +1,1750 @@
+[
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Andreas Mischok",
+  "name": "Alps Field",
+  "id": "ph_alps_field",
+  "file": "pano_alps_field.jpg",
+  "facing": 0.097,
+  "sunU": 0.597,
+  "sunEl": 43.2,
+  "sunlit": true,
+  "sky": [
+   0.469,
+   0.585,
+   0.724
+  ],
+  "horizon": [
+   0.459,
+   0.463,
+   0.345
+  ],
+  "mean": 0.495
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Bell Park Pier",
+  "id": "ph_bell_park_pier",
+  "file": "pano_bell_park_pier.jpg",
+  "facing": 0.896,
+  "sunU": 0.896,
+  "sunEl": 8.8,
+  "sunlit": true,
+  "sky": [
+   0.669,
+   0.725,
+   0.817
+  ],
+  "horizon": [
+   0.353,
+   0.356,
+   0.3
+  ],
+  "mean": 0.546
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Bergen",
+  "id": "ph_bergen",
+  "file": "pano_bergen.jpg",
+  "facing": 0.099,
+  "sunU": 0.599,
+  "sunEl": 27.1,
+  "sunlit": true,
+  "sky": [
+   0.456,
+   0.54,
+   0.737
+  ],
+  "horizon": [
+   0.384,
+   0.387,
+   0.319
+  ],
+  "mean": 0.453
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal, Rico Cilliers",
+  "name": "Blouberg Sunrise 2",
+  "id": "ph_blouberg_sunrise_2",
+  "file": "pano_blouberg_sunrise_2.jpg",
+  "facing": 0.46,
+  "sunU": 0.058,
+  "sunEl": 8.1,
+  "sunlit": false,
+  "sky": [
+   0.534,
+   0.57,
+   0.641
+  ],
+  "horizon": [
+   0.496,
+   0.486,
+   0.446
+  ],
+  "mean": 0.477
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Blue Grotto",
+  "id": "ph_blue_grotto",
+  "file": "pano_blue_grotto.jpg",
+  "facing": 0.622,
+  "sunU": 0.122,
+  "sunEl": 53.1,
+  "sunlit": true,
+  "sky": [
+   0.455,
+   0.51,
+   0.47
+  ],
+  "horizon": [
+   0.246,
+   0.281,
+   0.264
+  ],
+  "mean": 0.441
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Cannon",
+  "id": "ph_cannon",
+  "file": "pano_cannon.jpg",
+  "facing": 0.038,
+  "sunU": 0.538,
+  "sunEl": 18.6,
+  "sunlit": true,
+  "sky": [
+   0.744,
+   0.76,
+   0.781
+  ],
+  "horizon": [
+   0.502,
+   0.515,
+   0.487
+  ],
+  "mean": 0.622
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal, Rico Cilliers",
+  "name": "Cape Hill",
+  "id": "ph_cape_hill",
+  "file": "pano_cape_hill.jpg",
+  "facing": 0.42,
+  "sunU": 0.604,
+  "sunEl": 13.0,
+  "sunlit": true,
+  "sky": [
+   0.608,
+   0.662,
+   0.746
+  ],
+  "horizon": [
+   0.597,
+   0.594,
+   0.54
+  ],
+  "mean": 0.486
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Cayley Lookout",
+  "id": "ph_cayley_lookout",
+  "file": "pano_cayley_lookout.jpg",
+  "facing": 0.421,
+  "sunU": 0.921,
+  "sunEl": 15.1,
+  "sunlit": true,
+  "sky": [
+   0.57,
+   0.645,
+   0.828
+  ],
+  "horizon": [
+   0.336,
+   0.347,
+   0.32
+  ],
+  "mean": 0.456
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Champagne Castle 1",
+  "id": "ph_champagne_castle_1",
+  "file": "pano_champagne_castle_1.jpg",
+  "facing": 0.5,
+  "sunU": 0.337,
+  "sunEl": 27.8,
+  "sunlit": false,
+  "sky": [
+   0.716,
+   0.78,
+   0.895
+  ],
+  "horizon": [
+   0.367,
+   0.395,
+   0.339
+  ],
+  "mean": 0.549
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Cliffside",
+  "id": "ph_cliffside",
+  "file": "pano_cliffside.jpg",
+  "facing": 0.091,
+  "sunU": 0.591,
+  "sunEl": 30.6,
+  "sunlit": true,
+  "sky": [
+   0.444,
+   0.503,
+   0.603
+  ],
+  "horizon": [
+   0.317,
+   0.32,
+   0.191
+  ],
+  "mean": 0.454
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Crystal Falls",
+  "id": "ph_crystal_falls",
+  "file": "pano_crystal_falls.jpg",
+  "facing": 0.165,
+  "sunU": 0.665,
+  "sunEl": 71.4,
+  "sunlit": true,
+  "sky": [
+   0.384,
+   0.411,
+   0.369
+  ],
+  "horizon": [
+   0.197,
+   0.197,
+   0.148
+  ],
+  "mean": 0.464
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Dikhololo Night",
+  "id": "ph_dikhololo_night",
+  "file": "pano_dikhololo_night.jpg",
+  "facing": 0.53,
+  "sunU": 0.056,
+  "sunEl": 7.4,
+  "sunlit": true,
+  "sky": [
+   0.473,
+   0.48,
+   0.477
+  ],
+  "horizon": [
+   0.316,
+   0.264,
+   0.192
+  ],
+  "mean": 0.291
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Dimitrios Savva, Jarod Guest",
+  "name": "Drakensberg Solitary Mountain",
+  "id": "ph_drakensberg_solitary_mountain",
+  "file": "pano_drakensberg_solitary_mountain.jpg",
+  "facing": 0.103,
+  "sunU": 0.603,
+  "sunEl": 33.4,
+  "sunlit": true,
+  "sky": [
+   0.415,
+   0.541,
+   0.715
+  ],
+  "horizon": [
+   0.67,
+   0.703,
+   0.75
+  ],
+  "mean": 0.489
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Andreas Mischok",
+  "name": "Felsenlabyrinth",
+  "id": "ph_felsenlabyrinth",
+  "file": "pano_felsenlabyrinth.jpg",
+  "facing": 0.165,
+  "sunU": 0.665,
+  "sunEl": 14.4,
+  "sunlit": true,
+  "sky": [
+   0.569,
+   0.624,
+   0.554
+  ],
+  "horizon": [
+   0.29,
+   0.308,
+   0.255
+  ],
+  "mean": 0.474
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal, Rico Cilliers",
+  "name": "Fish Hoek Beach",
+  "id": "ph_fish_hoek_beach",
+  "file": "pano_fish_hoek_beach.jpg",
+  "facing": 0.5,
+  "sunU": 0.472,
+  "sunEl": 4.6,
+  "sunlit": false,
+  "sky": [
+   0.65,
+   0.681,
+   0.762
+  ],
+  "horizon": [
+   0.418,
+   0.421,
+   0.431
+  ],
+  "mean": 0.562
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Dimitrios Savva, Jarod Guest",
+  "name": "Flamingo Pan",
+  "id": "ph_flamingo_pan",
+  "file": "pano_flamingo_pan.jpg",
+  "facing": 0.5,
+  "sunU": 0.546,
+  "sunEl": 13.0,
+  "sunlit": false,
+  "sky": [
+   0.568,
+   0.635,
+   0.714
+  ],
+  "horizon": [
+   0.575,
+   0.53,
+   0.441
+  ],
+  "mean": 0.52
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Andreas Mischok",
+  "name": "Forest Cave",
+  "id": "ph_forest_cave",
+  "file": "pano_forest_cave.jpg",
+  "facing": 0.896,
+  "sunU": 0.396,
+  "sunEl": 84.0,
+  "sunlit": true,
+  "sky": [
+   0.645,
+   0.601,
+   0.496
+  ],
+  "horizon": [
+   0.401,
+   0.361,
+   0.261
+  ],
+  "mean": 0.474
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Dimitrios Savva, Jarod Guest",
+  "name": "Fouriesburg Mountain Cloudy",
+  "id": "ph_fouriesburg_mountain_cloudy",
+  "file": "pano_fouriesburg_mountain_cloudy.jpg",
+  "facing": 0.142,
+  "sunU": 0.642,
+  "sunEl": 36.9,
+  "sunlit": true,
+  "sky": [
+   0.762,
+   0.766,
+   0.777
+  ],
+  "horizon": [
+   0.422,
+   0.391,
+   0.358
+  ],
+  "mean": 0.521
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Dimitrios Savva, Jarod Guest",
+  "name": "Fouriesburg Mountain Lookout",
+  "id": "ph_fouriesburg_mountain_lookout",
+  "file": "pano_fouriesburg_mountain_lookout.jpg",
+  "facing": 0.603,
+  "sunU": 0.603,
+  "sunEl": 12.3,
+  "sunlit": true,
+  "sky": [
+   0.603,
+   0.696,
+   0.801
+  ],
+  "horizon": [
+   0.554,
+   0.525,
+   0.494
+  ],
+  "mean": 0.491
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Alexander Scholten",
+  "name": "Frozen Lake",
+  "id": "ph_frozen_lake",
+  "file": "pano_frozen_lake.jpg",
+  "facing": 0.5,
+  "sunU": 0.478,
+  "sunEl": 4.6,
+  "sunlit": false,
+  "sky": [
+   0.529,
+   0.662,
+   0.841
+  ],
+  "horizon": [
+   0.495,
+   0.477,
+   0.443
+  ],
+  "mean": 0.49
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Goegap",
+  "id": "ph_goegap",
+  "file": "pano_goegap.jpg",
+  "facing": 0.108,
+  "sunU": 0.608,
+  "sunEl": 47.5,
+  "sunlit": true,
+  "sky": [
+   0.259,
+   0.351,
+   0.54
+  ],
+  "horizon": [
+   0.439,
+   0.377,
+   0.31
+  ],
+  "mean": 0.43
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Dimitrios Savva, Jarod Guest",
+  "name": "Golden Gate Hills",
+  "id": "ph_golden_gate_hills",
+  "file": "pano_golden_gate_hills.jpg",
+  "facing": 0.101,
+  "sunU": 0.601,
+  "sunEl": 42.5,
+  "sunlit": true,
+  "sky": [
+   0.359,
+   0.526,
+   0.649
+  ],
+  "horizon": [
+   0.435,
+   0.489,
+   0.407
+  ],
+  "mean": 0.512
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Dimitrios Savva, Jarod Guest",
+  "name": "Harties Cliff View",
+  "id": "ph_harties_cliff_view",
+  "file": "pano_harties_cliff_view.jpg",
+  "facing": 0.097,
+  "sunU": 0.597,
+  "sunEl": 44.6,
+  "sunlit": true,
+  "sky": [
+   0.391,
+   0.571,
+   0.707
+  ],
+  "horizon": [
+   0.527,
+   0.555,
+   0.552
+  ],
+  "mean": 0.492
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Andreas Mischok",
+  "name": "Herkuless\u00e4ulen",
+  "id": "ph_herkulessaulen",
+  "file": "pano_herkulessaulen.jpg",
+  "facing": 0.802,
+  "sunU": 0.302,
+  "sunEl": 66.4,
+  "sunlit": true,
+  "sky": [
+   0.591,
+   0.548,
+   0.532
+  ],
+  "horizon": [
+   0.362,
+   0.281,
+   0.199
+  ],
+  "mean": 0.475
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Grzegorz Wronkowski",
+  "name": "Horn-koppe Snow",
+  "id": "ph_horn_koppe_snow",
+  "file": "pano_horn-koppe_snow.jpg",
+  "facing": 0.32,
+  "sunU": 0.599,
+  "sunEl": 28.5,
+  "sunlit": true,
+  "sky": [
+   0.264,
+   0.343,
+   0.477
+  ],
+  "horizon": [
+   0.539,
+   0.58,
+   0.634
+  ],
+  "mean": 0.499
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Andreas Mischok",
+  "name": "Immenst\u00e4dter Horn",
+  "id": "ph_immenstadter_horn",
+  "file": "pano_immenstadter_horn.jpg",
+  "facing": 0.099,
+  "sunU": 0.599,
+  "sunEl": 36.2,
+  "sunlit": true,
+  "sky": [
+   0.641,
+   0.682,
+   0.776
+  ],
+  "horizon": [
+   0.339,
+   0.337,
+   0.274
+  ],
+  "mean": 0.49
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Kiara 1 Dawn",
+  "id": "ph_kiara_1_dawn",
+  "file": "pano_kiara_1_dawn.jpg",
+  "facing": 0.587,
+  "sunU": 0.587,
+  "sunEl": 3.9,
+  "sunlit": true,
+  "sky": [
+   0.611,
+   0.617,
+   0.844
+  ],
+  "horizon": [
+   0.381,
+   0.296,
+   0.339
+  ],
+  "mean": 0.482
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Kiara 8 Sunset",
+  "id": "ph_kiara_8_sunset",
+  "file": "pano_kiara_8_sunset.jpg",
+  "facing": 0.616,
+  "sunU": 0.616,
+  "sunEl": 3.9,
+  "sunlit": true,
+  "sky": [
+   0.536,
+   0.632,
+   0.785
+  ],
+  "horizon": [
+   0.506,
+   0.474,
+   0.396
+  ],
+  "mean": 0.488
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Klippad Dawn 1",
+  "id": "ph_klippad_dawn_1",
+  "file": "pano_klippad_dawn_1.jpg",
+  "facing": 0.149,
+  "sunU": 0.649,
+  "sunEl": 17.9,
+  "sunlit": true,
+  "sky": [
+   0.703,
+   0.784,
+   0.901
+  ],
+  "horizon": [
+   0.322,
+   0.327,
+   0.349
+  ],
+  "mean": 0.527
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Kloofendal 48d Partly Cloudy",
+  "id": "ph_kloofendal_48d_partly_cloudy",
+  "file": "pano_kloofendal_48d_partly_cloudy.jpg",
+  "facing": 0.101,
+  "sunU": 0.601,
+  "sunEl": 46.8,
+  "sunlit": true,
+  "sky": [
+   0.534,
+   0.595,
+   0.727
+  ],
+  "horizon": [
+   0.449,
+   0.462,
+   0.479
+  ],
+  "mean": 0.482
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Kloofendal Misty Morning",
+  "id": "ph_kloofendal_misty_morning",
+  "file": "pano_kloofendal_misty_morning.jpg",
+  "facing": 0.116,
+  "sunU": 0.616,
+  "sunEl": 44.6,
+  "sunlit": true,
+  "sky": [
+   0.874,
+   0.895,
+   0.933
+  ],
+  "horizon": [
+   0.752,
+   0.749,
+   0.76
+  ],
+  "mean": 0.614
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Andreas Mischok",
+  "name": "Lago d'Isola",
+  "id": "ph_lago_disola",
+  "file": "pano_lago_disola.jpg",
+  "facing": 0.7,
+  "sunU": 0.603,
+  "sunEl": 51.7,
+  "sunlit": true,
+  "sky": [
+   0.42,
+   0.5,
+   0.59
+  ],
+  "horizon": [
+   0.353,
+   0.345,
+   0.322
+  ],
+  "mean": 0.506
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Lakeside",
+  "id": "ph_lakeside",
+  "file": "pano_lakeside.jpg",
+  "facing": 0.101,
+  "sunU": 0.601,
+  "sunEl": 32.0,
+  "sunlit": true,
+  "sky": [
+   0.424,
+   0.542,
+   0.756
+  ],
+  "horizon": [
+   0.514,
+   0.559,
+   0.598
+  ],
+  "mean": 0.477
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal, Jarod Guest",
+  "name": "Lakeside Night",
+  "id": "ph_lakeside_night",
+  "file": "pano_lakeside_night.jpg",
+  "facing": 0.5,
+  "sunU": 0.429,
+  "sunEl": 1.1,
+  "sunlit": false,
+  "sky": [
+   0.415,
+   0.421,
+   0.468
+  ],
+  "horizon": [
+   0.446,
+   0.384,
+   0.293
+  ],
+  "mean": 0.343
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal, Jarod Guest",
+  "name": "Lakeside Sunrise",
+  "id": "ph_lakeside_sunrise",
+  "file": "pano_lakeside_sunrise.jpg",
+  "facing": 0.601,
+  "sunU": 0.601,
+  "sunEl": 5.3,
+  "sunlit": true,
+  "sky": [
+   0.591,
+   0.676,
+   0.76
+  ],
+  "horizon": [
+   0.718,
+   0.659,
+   0.549
+  ],
+  "mean": 0.498
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Andreas Mischok",
+  "name": "Lauter Waterfall",
+  "id": "ph_lauter_waterfall",
+  "file": "pano_lauter_waterfall.jpg",
+  "facing": 0.966,
+  "sunU": 0.466,
+  "sunEl": 70.0,
+  "sunlit": true,
+  "sky": [
+   0.328,
+   0.382,
+   0.212
+  ],
+  "horizon": [
+   0.22,
+   0.249,
+   0.135
+  ],
+  "mean": 0.334
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Misty Pines",
+  "id": "ph_misty_pines",
+  "file": "pano_misty_pines.jpg",
+  "facing": 0.5,
+  "sunU": 0.778,
+  "sunEl": 79.8,
+  "sunlit": true,
+  "sky": [
+   0.752,
+   0.754,
+   0.763
+  ],
+  "horizon": [
+   0.551,
+   0.555,
+   0.494
+  ],
+  "mean": 0.526
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Andreas Mischok",
+  "name": "Montorfano",
+  "id": "ph_montorfano",
+  "file": "pano_montorfano.jpg",
+  "facing": 0.5,
+  "sunU": 0.601,
+  "sunEl": 17.9,
+  "sunlit": false,
+  "sky": [
+   0.714,
+   0.722,
+   0.737
+  ],
+  "horizon": [
+   0.425,
+   0.401,
+   0.354
+  ],
+  "mean": 0.503
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Mossy Forest",
+  "id": "ph_mossy_forest",
+  "file": "pano_mossy_forest.jpg",
+  "facing": 0.62,
+  "sunU": 0.761,
+  "sunEl": 80.5,
+  "sunlit": true,
+  "sky": [
+   0.517,
+   0.579,
+   0.457
+  ],
+  "horizon": [
+   0.349,
+   0.388,
+   0.286
+  ],
+  "mean": 0.471
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Grzegorz Wronkowski",
+  "name": "Passendorf Snow",
+  "id": "ph_passendorf_snow",
+  "file": "pano_passendorf_snow.jpg",
+  "facing": 0.101,
+  "sunU": 0.601,
+  "sunEl": 18.6,
+  "sunlit": true,
+  "sky": [
+   0.284,
+   0.373,
+   0.535
+  ],
+  "horizon": [
+   0.535,
+   0.57,
+   0.618
+  ],
+  "mean": 0.495
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal, Rico Cilliers",
+  "name": "Pink Sunrise",
+  "id": "ph_pink_sunrise",
+  "file": "pano_pink_sunrise.jpg",
+  "facing": 0.604,
+  "sunU": 0.604,
+  "sunEl": 10.9,
+  "sunlit": true,
+  "sky": [
+   0.71,
+   0.662,
+   0.862
+  ],
+  "horizon": [
+   0.51,
+   0.429,
+   0.443
+  ],
+  "mean": 0.453
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Grzegorz Wronkowski",
+  "name": "Pisztyk",
+  "id": "ph_pisztyk",
+  "file": "pano_pisztyk.jpg",
+  "facing": 0.597,
+  "sunU": 0.597,
+  "sunEl": 8.1,
+  "sunlit": true,
+  "sky": [
+   0.491,
+   0.541,
+   0.609
+  ],
+  "horizon": [
+   0.5,
+   0.502,
+   0.49
+  ],
+  "mean": 0.5
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Andreas Mischok",
+  "name": "Pizzo Pernice",
+  "id": "ph_pizzo_pernice",
+  "file": "pano_pizzo_pernice.jpg",
+  "facing": 0.103,
+  "sunU": 0.603,
+  "sunEl": 53.1,
+  "sunlit": true,
+  "sky": [
+   0.359,
+   0.466,
+   0.608
+  ],
+  "horizon": [
+   0.559,
+   0.584,
+   0.612
+  ],
+  "mean": 0.492
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal, Jarod Guest",
+  "name": "Qwantani Dusk 2",
+  "id": "ph_qwantani_dusk_2",
+  "file": "pano_qwantani_dusk_2.jpg",
+  "facing": 0.5,
+  "sunU": 0.589,
+  "sunEl": 13.7,
+  "sunlit": false,
+  "sky": [
+   0.669,
+   0.669,
+   0.797
+  ],
+  "horizon": [
+   0.627,
+   0.543,
+   0.602
+  ],
+  "mean": 0.493
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal, Jarod Guest",
+  "name": "Qwantani Moonrise",
+  "id": "ph_qwantani_moonrise",
+  "file": "pano_qwantani_moonrise.jpg",
+  "facing": 0.099,
+  "sunU": 0.599,
+  "sunEl": 14.4,
+  "sunlit": true,
+  "sky": [
+   0.44,
+   0.601,
+   0.752
+  ],
+  "horizon": [
+   0.677,
+   0.699,
+   0.707
+  ],
+  "mean": 0.493
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal, Jarod Guest",
+  "name": "Qwantani Night",
+  "id": "ph_qwantani_night",
+  "file": "pano_qwantani_night.jpg",
+  "facing": 0.5,
+  "sunU": 0.595,
+  "sunEl": 0.4,
+  "sunlit": false,
+  "sky": [
+   0.4,
+   0.383,
+   0.382
+  ],
+  "horizon": [
+   0.504,
+   0.518,
+   0.485
+  ],
+  "mean": 0.345
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Dimitrios Savva, Jarod Guest",
+  "name": "Rainforest Trail",
+  "id": "ph_rainforest_trail",
+  "file": "pano_rainforest_trail.jpg",
+  "facing": 0.132,
+  "sunU": 0.632,
+  "sunEl": 62.9,
+  "sunlit": true,
+  "sky": [
+   0.585,
+   0.626,
+   0.481
+  ],
+  "horizon": [
+   0.467,
+   0.493,
+   0.34
+  ],
+  "mean": 0.505
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Rocky Ridge",
+  "id": "ph_rocky_ridge",
+  "file": "pano_rocky_ridge.jpg",
+  "facing": 0.64,
+  "sunU": 0.64,
+  "sunEl": 6.0,
+  "sunlit": true,
+  "sky": [
+   0.562,
+   0.616,
+   0.747
+  ],
+  "horizon": [
+   0.557,
+   0.52,
+   0.488
+  ],
+  "mean": 0.443
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Rogland Clear Night",
+  "id": "ph_rogland_clear_night",
+  "file": "pano_rogland_clear_night.jpg",
+  "facing": 0.42,
+  "sunU": 0.612,
+  "sunEl": 69.3,
+  "sunlit": false,
+  "sky": [
+   0.336,
+   0.337,
+   0.348
+  ],
+  "horizon": [
+   0.19,
+   0.145,
+   0.123
+  ],
+  "mean": 0.247
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Rogland Moonlit Night",
+  "id": "ph_rogland_moonlit_night",
+  "file": "pano_rogland_moonlit_night.jpg",
+  "facing": 0.101,
+  "sunU": 0.601,
+  "sunEl": 29.9,
+  "sunlit": true,
+  "sky": [
+   0.381,
+   0.482,
+   0.616
+  ],
+  "horizon": [
+   0.444,
+   0.416,
+   0.331
+  ],
+  "mean": 0.495
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Rogland Sunset",
+  "id": "ph_rogland_sunset",
+  "file": "pano_rogland_sunset.jpg",
+  "facing": 0.601,
+  "sunU": 0.601,
+  "sunEl": 13.0,
+  "sunlit": true,
+  "sky": [
+   0.467,
+   0.618,
+   0.783
+  ],
+  "horizon": [
+   0.501,
+   0.487,
+   0.43
+  ],
+  "mean": 0.492
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Rustig Koppie",
+  "id": "ph_rustig_koppie",
+  "file": "pano_rustig_koppie.jpg",
+  "facing": 0.097,
+  "sunU": 0.597,
+  "sunEl": 28.5,
+  "sunlit": true,
+  "sky": [
+   0.369,
+   0.485,
+   0.696
+  ],
+  "horizon": [
+   0.575,
+   0.606,
+   0.649
+  ],
+  "mean": 0.439
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Satara Night (No Lamps)",
+  "id": "ph_satara_night_no_lamps",
+  "file": "pano_satara_night_no_lamps.jpg",
+  "facing": 0.5,
+  "sunU": 0.644,
+  "sunEl": 25.7,
+  "sunlit": false,
+  "sky": [
+   0.315,
+   0.276,
+   0.278
+  ],
+  "horizon": [
+   0.276,
+   0.211,
+   0.112
+  ],
+  "mean": 0.18
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal, Rico Cilliers",
+  "name": "Secluded Beach",
+  "id": "ph_secluded_beach",
+  "file": "pano_secluded_beach.jpg",
+  "facing": 0.142,
+  "sunU": 0.642,
+  "sunEl": 32.0,
+  "sunlit": true,
+  "sky": [
+   0.359,
+   0.415,
+   0.532
+  ],
+  "horizon": [
+   0.402,
+   0.384,
+   0.32
+  ],
+  "mean": 0.489
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Alex Radosnov",
+  "name": "Shudu Lake",
+  "id": "ph_shudu_lake",
+  "file": "pano_shudu_lake.jpg",
+  "facing": 0.601,
+  "sunU": 0.601,
+  "sunEl": 10.2,
+  "sunlit": true,
+  "sky": [
+   0.746,
+   0.759,
+   0.819
+  ],
+  "horizon": [
+   0.363,
+   0.364,
+   0.322
+  ],
+  "mean": 0.508
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal, Rico Cilliers",
+  "name": "Simon's Town Rocks",
+  "id": "ph_simons_town_rocks",
+  "file": "pano_simons_town_rocks.jpg",
+  "facing": 0.134,
+  "sunU": 0.634,
+  "sunEl": 16.5,
+  "sunlit": true,
+  "sky": [
+   0.438,
+   0.533,
+   0.716
+  ],
+  "horizon": [
+   0.619,
+   0.628,
+   0.553
+  ],
+  "mean": 0.483
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal, Jarod Guest",
+  "name": "Small Harbour Sunset",
+  "id": "ph_small_harbour_sunset",
+  "file": "pano_small_harbour_sunset.jpg",
+  "facing": 0.5,
+  "sunU": 0.599,
+  "sunEl": 11.6,
+  "sunlit": false,
+  "sky": [
+   0.673,
+   0.712,
+   0.781
+  ],
+  "horizon": [
+   0.663,
+   0.561,
+   0.46
+  ],
+  "mean": 0.505
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Oliksiy Yakovlyev",
+  "name": "Snowy Forest Path 01",
+  "id": "ph_snowy_forest_path_01",
+  "file": "pano_snowy_forest_path_01.jpg",
+  "facing": 0.116,
+  "sunU": 0.616,
+  "sunEl": 17.2,
+  "sunlit": true,
+  "sky": [
+   0.395,
+   0.467,
+   0.566
+  ],
+  "horizon": [
+   0.398,
+   0.437,
+   0.494
+  ],
+  "mean": 0.49
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Andreas Mischok",
+  "name": "Spiaggia di Mondello",
+  "id": "ph_spiaggia_di_mondello",
+  "file": "pano_spiaggia_di_mondello.jpg",
+  "facing": 0.101,
+  "sunU": 0.601,
+  "sunEl": 25.7,
+  "sunlit": true,
+  "sky": [
+   0.287,
+   0.43,
+   0.621
+  ],
+  "horizon": [
+   0.398,
+   0.427,
+   0.445
+  ],
+  "mean": 0.481
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Sterkspruit Falls",
+  "id": "ph_sterkspruit_falls",
+  "file": "pano_sterkspruit_falls.jpg",
+  "facing": 0.155,
+  "sunU": 0.655,
+  "sunEl": 22.1,
+  "sunlit": true,
+  "sky": [
+   0.672,
+   0.737,
+   0.855
+  ],
+  "horizon": [
+   0.231,
+   0.253,
+   0.195
+  ],
+  "mean": 0.486
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Grzegorz Wronkowski",
+  "name": "Stierberg Sunrise",
+  "id": "ph_stierberg_sunrise",
+  "file": "pano_stierberg_sunrise.jpg",
+  "facing": 0.599,
+  "sunU": 0.599,
+  "sunEl": 3.9,
+  "sunlit": true,
+  "sky": [
+   0.382,
+   0.496,
+   0.64
+  ],
+  "horizon": [
+   0.501,
+   0.504,
+   0.51
+  ],
+  "mean": 0.494
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Dario Barresi",
+  "name": "Sundowner Overlook",
+  "id": "ph_sundowner_overlook",
+  "file": "pano_sundowner_overlook.jpg",
+  "facing": 0.099,
+  "sunU": 0.599,
+  "sunEl": 27.1,
+  "sunlit": true,
+  "sky": [
+   0.555,
+   0.658,
+   0.763
+  ],
+  "horizon": [
+   0.483,
+   0.525,
+   0.507
+  ],
+  "mean": 0.606
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Sergej Majboroda",
+  "name": "Sunset in the Chalk Quarry",
+  "id": "ph_sunset_in_the_chalk_quarry",
+  "file": "pano_sunset_in_the_chalk_quarry.jpg",
+  "facing": 0.5,
+  "sunU": 0.571,
+  "sunEl": 13.7,
+  "sunlit": false,
+  "sky": [
+   0.47,
+   0.615,
+   0.713
+  ],
+  "horizon": [
+   0.394,
+   0.406,
+   0.416
+  ],
+  "mean": 0.479
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal, Rico Cilliers",
+  "name": "Table Mountain 1",
+  "id": "ph_table_mountain_1",
+  "file": "pano_table_mountain_1.jpg",
+  "facing": 0.68,
+  "sunU": 0.638,
+  "sunEl": 13.0,
+  "sunlit": true,
+  "sky": [
+   0.556,
+   0.605,
+   0.716
+  ],
+  "horizon": [
+   0.657,
+   0.698,
+   0.701
+  ],
+  "mean": 0.479
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Dario Barresi",
+  "name": "Toposcope Sunset",
+  "id": "ph_toposcope_sunset",
+  "file": "pano_toposcope_sunset.jpg",
+  "facing": 0.61,
+  "sunU": 0.61,
+  "sunEl": 3.2,
+  "sunlit": true,
+  "sky": [
+   0.604,
+   0.668,
+   0.757
+  ],
+  "horizon": [
+   0.617,
+   0.603,
+   0.584
+  ],
+  "mean": 0.486
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "name": "Umhlanga Sunrise",
+  "id": "ph_umhlanga_sunrise",
+  "file": "pano_umhlanga_sunrise.jpg",
+  "facing": 0.5,
+  "sunU": 0.601,
+  "sunEl": 1.8,
+  "sunlit": false,
+  "sky": [
+   0.604,
+   0.723,
+   0.851
+  ],
+  "horizon": [
+   0.518,
+   0.5,
+   0.483
+  ],
+  "mean": 0.539
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Dario Barresi",
+  "name": "Valley Of Desolation",
+  "id": "ph_valley_of_desolation",
+  "file": "pano_valley_of_desolation.jpg",
+  "facing": 0.601,
+  "sunU": 0.601,
+  "sunEl": 8.1,
+  "sunlit": true,
+  "sky": [
+   0.332,
+   0.438,
+   0.567
+  ],
+  "horizon": [
+   0.562,
+   0.572,
+   0.545
+  ],
+  "mean": 0.329
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal, Rico Cilliers",
+  "name": "White Cliff Top",
+  "id": "ph_white_cliff_top",
+  "file": "pano_white_cliff_top.jpg",
+  "facing": 0.124,
+  "sunU": 0.624,
+  "sunEl": 23.6,
+  "sunlit": true,
+  "sky": [
+   0.611,
+   0.646,
+   0.729
+  ],
+  "horizon": [
+   0.478,
+   0.511,
+   0.55
+  ],
+  "mean": 0.489
+ },
+ {
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Sergej Majboroda",
+  "name": "Winter Lake 01",
+  "id": "ph_winter_lake_01",
+  "file": "pano_winter_lake_01.jpg",
+  "facing": 0.5,
+  "sunU": 0.599,
+  "sunEl": 10.9,
+  "sunlit": false,
+  "sky": [
+   0.454,
+   0.51,
+   0.564
+  ],
+  "horizon": [
+   0.443,
+   0.458,
+   0.468
+  ],
+  "mean": 0.481
+ },
+ {
+  "source": "ESO",
+  "licence": "CC BY 4.0",
+  "credit": "ESO/P. Hor\u00e1lek",
+  "name": "Dusky light on the ALMA antennas",
+  "id": "eso_2016_04_09_alma_dusk_fd360_pano_horalek_cc_ext",
+  "file": "pano_2016_04_09_ALMA_Dusk_FD360_Pano_Horalek-CC-ext.jpg",
+  "facing": 0.022,
+  "sunU": 0.022,
+  "sunEl": 2.5,
+  "sunlit": true,
+  "sky": [
+   0.453,
+   0.5,
+   0.613
+  ],
+  "horizon": [
+   0.44,
+   0.366,
+   0.348
+  ],
+  "mean": 0.281
+ },
+ {
+  "source": "ESO",
+  "licence": "CC BY 4.0",
+  "credit": "ESO/P. Hor\u00e1lek",
+  "name": "VISTA at night (Pano-VT version)",
+  "id": "eso_2016_04_06_vista_night_pano_vtversion_cc",
+  "file": "pano_2016_04_06_VISTA_night_Pano-VTversion_CC.jpg",
+  "facing": 0.5,
+  "sunU": 0.903,
+  "sunEl": 56.6,
+  "sunlit": false,
+  "sky": [
+   0.345,
+   0.322,
+   0.315
+  ],
+  "horizon": [
+   0.279,
+   0.241,
+   0.212
+  ],
+  "mean": 0.188
+ },
+ {
+  "source": "ESO",
+  "licence": "CC BY 4.0",
+  "credit": "ESO/P. Hor\u00e1lek",
+  "name": "Night over Chajnantor",
+  "id": "eso_2016_04_09_alma_central_array_reproj_cc",
+  "file": "pano_2016_04_09_ALMA_Central_Array_Reproj-CC.jpg",
+  "facing": 0.228,
+  "sunU": 0.228,
+  "sunEl": 0.4,
+  "sunlit": true,
+  "sky": [
+   0.389,
+   0.372,
+   0.365
+  ],
+  "horizon": [
+   0.247,
+   0.234,
+   0.185
+  ],
+  "mean": 0.221
+ },
+ {
+  "source": "ESO",
+  "licence": "CC BY 4.0",
+  "credit": "ESO/Y. Beletsky",
+  "name": "Immersive Paranal world",
+  "id": "eso_uhd_vlt_circular_cc_eq_extended",
+  "file": "pano_uhd-vlt-circular-cc-eq-extended.jpg",
+  "facing": 0.5,
+  "sunU": 0.007,
+  "sunEl": 27.1,
+  "sunlit": false,
+  "sky": [
+   0.287,
+   0.293,
+   0.339
+  ],
+  "horizon": [
+   0.167,
+   0.157,
+   0.145
+  ],
+  "mean": 0.158
+ },
+ {
+  "source": "ESO",
+  "licence": "CC BY 4.0",
+  "credit": "ESO/Y. Beletsky",
+  "name": "Milky Way at Chajnantor",
+  "id": "eso_uhd_9428_panorama_eq_extended",
+  "file": "pano_uhd-9428-panorama-eq-extended.jpg",
+  "facing": 0.5,
+  "sunU": 0.212,
+  "sunEl": 2.5,
+  "sunlit": false,
+  "sky": [
+   0.232,
+   0.229,
+   0.256
+  ],
+  "horizon": [
+   0.167,
+   0.117,
+   0.077
+  ],
+  "mean": 0.12
+ },
+ {
+  "source": "ESO",
+  "licence": "CC BY 4.0",
+  "credit": "ESO/P. Hor\u00e1lek",
+  "name": "360\u00b0 view of La Silla Observatory",
+  "id": "eso_2017_11_16_la_silla_fd_12mm_mw_eq_cc",
+  "file": "pano_2017_11_16_La_Silla_FD_12mm_MW-eq-CC.jpg",
+  "facing": 0.5,
+  "sunU": 0.368,
+  "sunEl": 12.3,
+  "sunlit": false,
+  "sky": [
+   0.267,
+   0.262,
+   0.269
+  ],
+  "horizon": [
+   0.317,
+   0.259,
+   0.208
+  ],
+  "mean": 0.169
+ },
+ {
+  "source": "ESO",
+  "licence": "CC BY 4.0",
+  "credit": "ESO/S. Brunier",
+  "name": "The Milky Way panorama",
+  "id": "eso_eso0932a",
+  "file": "pano_eso0932a.jpg",
+  "facing": 0.5,
+  "sunU": 0.507,
+  "sunEl": 0.4,
+  "sunlit": false,
+  "sky": [
+   0.059,
+   0.057,
+   0.058
+  ],
+  "horizon": [
+   0.247,
+   0.227,
+   0.237
+  ],
+  "mean": 0.066
+ }
+]

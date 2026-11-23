@@ -831,7 +831,7 @@ try { const saved = JSON.parse(localStorage.getItem('dreamscapes-arches') || 'nu
 const usedElsewhere = (k, id) => arrangement.some((a, j) => j !== k && a === id);
 function setVista(k, id) {
   const def = VISTAS.find(v => v.id === id); if (!def || usedElsewhere(k, id)) return;
-  if (arches[k]) arches[k].root.dispose(false, true);
+  if (arches[k]) { const old = arches[k]; old.root.dispose(false, false); old.mats.forEach(m => m.dispose(false, false)); }   // keep shared textures (stone, plaster, panoramas)
   arches[k] = buildVista(def, k); arrangement[k] = id;
   try { localStorage.setItem('dreamscapes-arches', JSON.stringify(arrangement)); } catch (e) {}
   configArch(arches[k]); updateArchLights();
@@ -867,7 +867,7 @@ for (let k = 0; k < N; k++) setVista(k, arrangement[k]);
 
 /* ---------- Arch picker ---------- */
 const COMPASS = ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'];
-var rowsEl; const panel = document.getElementById('arches'); rowsEl = document.getElementById('archRows'), building = document.getElementById('building'), archBtn = document.getElementById('archBtn');
+var rowsEl; const panel = document.getElementById('arches'), building = document.getElementById('building'), archBtn = document.getElementById('archBtn'); rowsEl = document.getElementById('archRows');
 function renderRows() {
   rowsEl.innerHTML = '';
   for (let k = 0; k < N; k++) {

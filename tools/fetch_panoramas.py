@@ -66,6 +66,7 @@ def main():
                 title = re.sub(r'\s+', ' ', re.search(r'<h1[^>]*>(.*?)</h1>', page, re.S).group(1)).strip()
                 cred = re.search(r'Credit:</div>\s*<div[^>]*>(.*?)</div>', page, re.S) or re.search(r'Credit:\s*</[^>]+>\s*<[^>]+>(.*?)</', page, re.S)
                 credit = re.sub(r'<[^>]+>', '', cred.group(1)).strip() if cred else 'ESO'
+                if not credit.startswith('ESO'): credit = 'ESO/' + credit
                 meta = {'source': 'ESO', 'licence': 'CC BY 4.0', 'credit': credit, 'name': title, 'id': 'eso_' + re.sub(r'[^a-z0-9]+', '_', key.lower()).strip('_')}
             else:
                 src = curl(f'https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/{key}.jpg', os.path.join(CACHE, key + '.jpg'))
@@ -76,7 +77,7 @@ def main():
             out = os.path.join(OUT, f'pano_{key}.jpg')
             if not os.path.exists(out): im.resize((4096, 2048), Image.LANCZOS).save(out, quality=80, optimize=True)
             su, se, peak, sky, hor, mean = analyse(im)
-            sunlit = peak > 0.97 and se > -2                           # a clipped highlight above the horizon: the sun (or a bright moon)
+            sunlit = bool(peak > 0.97 and se > -2)                          # a clipped highlight above the horizon: the sun (or a bright moon)
             facing = FACING.get(key, ((su + 0.5) % 1 if se > 14 else su) if sunlit else 0.5)
             meta.update({'file': f'pano_{key}.jpg', 'facing': round(facing, 3), 'sunU': round(su, 3), 'sunEl': round(se, 1), 'sunlit': sunlit,
                          'sky': [round(float(c), 3) for c in sky], 'horizon': [round(float(c), 3) for c in hor], 'mean': round(mean, 3)})
