@@ -37,3 +37,13 @@ and a line in the About section.
   Attribution: "Contains OS data © Crown copyright and database right 2026". Baked by `tools/bake_os_terrain.py` into
   `assets/processed/ds_terrain.js` (Stob Dearg of Buachaille Etive Mòr, and Sgùrr Alasdair in the Black Cuillin; 12 km at
   50 m and 64 km at 100 m around each summit) and embedded in `dreamscapes.html`. The credit is shown in the Arches panel.
+
+## Dreamscapes: the rotunda and Jupiter
+
+- **"Palace of Fine Arts - San Francisco, CA"** by Azad Balabanian, Sketchfab, CC BY 4.0 (photogrammetry, 711k triangles;
+  downloaded as the 1K-texture GLB). Used only as a measuring reference: the rotunda in `dreamscapes.html` is modelled in
+  code to its proportions (scaled so the dome's top is the published 162 ft). The scan itself is not in the repo. Credited
+  in the Arches panel.
+- **Jupiter, Cassini true-colour portrait** (PIA02873, December 2000), NASA/JPL/University of Arizona, public domain.
+  The disc is cropped to 1024 px and Europa's shadow painted out (`assets/processed/jupiter_cassini_disc.jpg`), embedded in
+  `dreamscapes.html` and mapped onto Jupiter's near face in the Amalthea and Europa vistas.
