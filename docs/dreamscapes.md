@@ -22,19 +22,26 @@ separate from the game so `index.html` stays untouched. Same stack: one HTML fil
   Arches panel picks one per arch (by compass direction, north being the way you face at the start); the choice is kept in
   the browser's local storage. Candidate image-based vistas are listed in `docs/dreamscapes-vistas.md`.
 
-## The worlds (first pass)
+## The worlds
 
-| Arch | World | State |
+The page loads its larger images from `assets/dreamscapes/` beside it (open it through a web server, e.g.
+`python3 -m http.server`, or as the published artifact; browsers refuse WebGL textures from `file://`).
+
+| Arch (default) | World | How it's made |
 | --- | --- | --- |
-| 0 | Eressea: Ilmaren 2.02 radii away (about 60° of sky), the rings edge-on as a line because the moon sits in their gap, a nebula | First pass; replace with a panorama captured from the game |
-| 1 | Sahara at golden hour | First pass |
-| 2 | Amalthea: Jupiter 46° across from 2.54 of its radii, the Great Red Spot, Io's shadow; red rock, a horizon about 500 m away | First pass |
-| 3 | Europa, after the "Europa View" scene in Erik Wernquist's *Wanderers*: from Europa's equator Jupiter (12°, true size, the Cassini photo) sits on the horizon with its bands upright; Io (0.84°) passes in front; a smooth ice plain lit by Jupiter. Zoom up to 6x frames it as the film's long lens does | First pass |
-| 4 | The lagoon at dusk (where the real Palace's own view would go) | Placeholder |
-| 5 | Everest summit, above a cloud sea | First pass |
-| 6 | The Black Cuillin: Sgùrr Alasdair, Skye, at sunset | Real terrain (OS Terrain 50) |
-| 7 | Buachaille Etive Mòr: Stob Dearg over Rannoch Moor, a November afternoon | Real terrain (OS Terrain 50) |
-| (spare) | Aurora tundra, night sea, misty forest, salt flat | Placeholders, still in the picker |
+| N | Eressea: Warptown's own sky (ESO Milky Way, the Horsehead photograph), green Ilmaren about 60° across, the rings as a disc opened into a tilted ellipse by lifting the eye above their plane (a dream liberty: Eressea sits in the plane) | Shader + Warptown's images |
+| NE | Sahara at golden hour | Procedural |
+| E | Amalthea: Jupiter 46° across (true size), Cassini map | Shader + Cassini map |
+| SE | Europa, dreamed closer: Jupiter about 100° across with its bands upright, as the long lens in *Wanderers* makes it feel (true size from Europa is 12°) | Shader + Cassini map |
+| S, SW, W, NW | Rogland (Milky Way), Table Mountain, misty pines, Lago d'Isola | Photographed 360° panoramas (Poly Haven) |
+| picker only | Cape Hill, mossy forest, snowfield, Blouberg beach, Dikhololo night (panoramas); Buachaille Etive Mòr and the Black Cuillin (OS Terrain 50); Everest, aurora tundra, night sea, lagoon, misty forest, salt flat (procedural) | |
+
+## The rotunda's surfaces and light
+
+Triplanar-projected scanned textures with normal maps (travertine blocks on piers, walls and floor; smooth plaster in the
+vaults, dome and columns). Light comes in through the arches in each world's colour, the floor bounces some back up, a
+cheap ambient occlusion darkens corners and the tops of the vaults, the floor has a soft sheen, and a filmic tone curve
+finishes it.
 
 ## Real terrain
 

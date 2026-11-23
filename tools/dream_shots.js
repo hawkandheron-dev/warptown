@@ -39,11 +39,17 @@ function cached(url) {
   page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') { errors.push(m.text()); console.log(m.type() + ':', m.text()); } });
   page.on('pageerror', e => { errors.push(e.message); console.log('page error:', e.message); });
   await page.route(/^https?:\/\//, async route => {
-    try { const { body, type } = cached(route.request().url()); await route.fulfill({ status: 200, body, headers: { 'content-type': type, 'access-control-allow-origin': '*' } }); }
+    const url = route.request().url();
+    if (url.startsWith('http://dream.local/')) {   // the page and its assets, served from the repo (textures need an http origin)
+      const f = path.join(ROOT, decodeURIComponent(new URL(url).pathname));
+      const type = { '.html': 'text/html', '.jpg': 'image/jpeg', '.png': 'image/png', '.js': 'application/javascript' }[path.extname(f)] || 'application/octet-stream';
+      return fs.existsSync(f) ? route.fulfill({ status: 200, body: fs.readFileSync(f), headers: { 'content-type': type } }) : route.fulfill({ status: 404, body: '' });
+    }
+    try { const { body, type } = cached(url); await route.fulfill({ status: 200, body, headers: { 'content-type': type, 'access-control-allow-origin': '*' } }); }
     catch (e) { console.log('could not fetch', route.request().url()); await route.abort(); }
   });
   const t0 = Date.now();
-  await page.goto('file://' + path.join(ROOT, 'dreamscapes.html'));
+  await page.goto('http://dream.local/dreamscapes.html');
   await page.waitForFunction(() => window.DS_READY, null, { timeout: 300000 });
   console.log(`ready in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   const views = opt.shots.length ? opt.shots : await page.evaluate(() => Object.keys(window.DS.VIEWS));

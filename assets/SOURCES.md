@@ -47,3 +47,13 @@ and a line in the About section.
 - **Jupiter, Cassini true-colour portrait** (PIA02873, December 2000), NASA/JPL/University of Arizona, public domain.
   The disc is cropped to 1024 px and Europa's shadow painted out (`assets/processed/jupiter_cassini_disc.jpg`), embedded in
   `dreamscapes.html` and mapped onto Jupiter's near face in the Amalthea and Europa vistas.
+
+## Dreamscapes: images loaded beside the page (`assets/dreamscapes/`)
+
+- `jupiter_map.jpg`: Cassini global map of Jupiter, PIA07782, NASA/JPL/Space Science Institute, public domain (resized to 4096 × 2048).
+  Replaces the earlier disc crop of PIA02873, which is no longer used.
+- `milkyway.jpg`, `horsehead.jpg`: the same images Warptown's sky uses (ESO/S. Brunier Milky Way panorama; Horsehead Nebula by
+  T.A. Rector (NOIRLab/NSF/AURA) and the Hubble Heritage Team (STScI/AURA/NASA)), both CC BY 4.0; the Horsehead resized to 2048 px.
+- `pano_*.jpg`: Poly Haven HDRIs, tonemapped JPGs resized to 4096 × 2048, CC0: rogland_clear_night, table_mountain_1,
+  misty_pines, lago_disola, cape_hill, mossy_forest, horn-koppe_snow, blouberg_sunrise_2, dikhololo_night.
+- `travertine_*.jpg` (Poly Haven "Marble 01") and `plaster_*.jpg` (Poly Haven "Beige Wall 001"): diffuse and OpenGL normal maps at 1K, CC0.
