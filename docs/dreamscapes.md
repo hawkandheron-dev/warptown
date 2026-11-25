@@ -36,6 +36,37 @@ The page loads its larger images from `assets/dreamscapes/` beside it (open it t
 | S, SW, W, NW | Rogland (Milky Way), Table Mountain, misty pines, Lago d'Isola | Photographed 360° panoramas (Poly Haven) |
 | picker only | Cape Hill, mossy forest, snowfield, Blouberg beach, Dikhololo night (panoramas); Buachaille Etive Mòr and the Black Cuillin (OS Terrain 50); Everest, aurora tundra, night sea, lagoon, misty forest, salt flat (procedural) | |
 
+## Living panoramas (stage 1: no AI)
+
+Each photographed panorama is drawn in layers by the sky shader:
+- **Ground projection.** Below the horizon the photo is laid on a ground plane at the photographer's tripod height
+  (1.7 m by default), seen from where the tripod stood (the porch's centre): the porch stands on the ground, with parallax.
+- **Masks** (`mask_pano_*.png`, 1024 × 512: red sky, green water, blue plants). First passes come from
+  `tools/make_pano_masks.py` (plain image analysis); correct them in the workshop.
+- **Sky:** the photographed clouds sway a degree or so and change shape (bounded: hills and the sun stay put, since a
+  clean sky plate to reveal behind travelling clouds needs AI inpainting); generated clouds drift, form and fade.
+- **Water:** ripples sized in metres on the ground, the sky reflected with a Fresnel falloff, sun glitter.
+- **Plants:** a slight stir. **Night:** the sky holds still.
+- **Time of day:** scenes Poly Haven photographed at several hours from one spot (Kiara, Qwantani, Rogland, Aarfontein,
+  Lakeside) cross-fade between their two nearest photos, with sun, light and masks following. The Arches panel's Time of
+  day control follows your clock, runs a day in 20 minutes, or holds a fixed hour. `tools/fetch_panoramas.py` lines the
+  photos up (Poly Haven turned each to keep the sun in one place; the tool cross-correlates the landscape to undo it) and
+  anchors each set's highest sun at about 12:30, since some sets are stamped in local time and some in UTC.
+
+## The Panorama Workshop (`tools/pano_workshop.html`)
+
+On your computer, in the repo folder: `python3 -m http.server 8000`, then open
+http://localhost:8000/tools/pano_workshop.html (Dreamscapes itself at http://localhost:8000/dreamscapes.html).
+Pick a scene; paint the sky, water and plant masks (brush, eraser, fill-similar); click "Set facing" and then the part of the
+view that should face out of the arch; tune cloud sway, new clouds, water ripples, plant sway and tripod height; Save.
+In Chrome or Edge, "Choose repo folder" once and Save writes the mask and panos.json straight into assets/dreamscapes/;
+other browsers download the two files instead. Commit them as usual.
+
+## Later (stage 2, with AI on the Mac)
+
+Depth maps (parallax, mist in valleys), automatic masks, clean sky plates so clouds can travel, filled tripod patches;
+then an experiment turning one panorama into a 3D world (HunyuanWorld or World Labs Marble).
+
 ## The rotunda's surfaces and light
 
 Triplanar-projected scanned textures with normal maps (travertine blocks on piers, walls and floor; smooth plaster in the

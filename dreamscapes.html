@@ -885,7 +885,7 @@ const GROUPS = ['Worlds', 'Through the day (photographed)', 'Photographed (Poly 
 VISTAS.sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group));   // the dials step through them in this order
 
 // Which vista each arch opens onto: remembered in this browser
-const DEFAULT_ARR = ['eressea', 'sahara', 'amalthea', 'europa', 'ph_rogland_clear_night', 'eso_2016_04_09_alma_dusk_fd360_pano_horalek_cc_ext', 'ph_table_mountain_1', 'ph_lago_disola']
+const DEFAULT_ARR = ['eressea', 'sahara', 'amalthea', 'europa', 'ph_rogland_clear_night', 'eso_2016_04_09_alma_dusk_fd360_pano_horalek_cc_ext', 'series_qwantani', 'ph_lago_disola']
   .map((id, k, all) => VISTAS.some(v => v.id === id) ? id : VISTAS.find(v => !all.includes(v.id)).id);   // fall back if a panorama is missing
 let arrangement = DEFAULT_ARR.slice();
 try { const saved = JSON.parse(localStorage.getItem('dreamscapes-arches') || 'null'); if (Array.isArray(saved) && saved.length === N && saved.every(id => VISTAS.some(v => v.id === id))) arrangement = saved; } catch (e) {}
@@ -967,7 +967,8 @@ function hourNow() {
 function seriesAt(F, h) {   // the two photos either side of hour h (wrapping round midnight) and how far between them
   let i = F.length - 1; for (let j = 0; j < F.length; j++) if (F[j].hour <= h) i = j;
   const a = F[i], b = F[(i + 1) % F.length], span = ((b.hour - a.hour + 24) % 24) || 24, x = Math.min(1, ((h - a.hour + 24) % 24) / span);
-  return { a, b, x: x * x * (3 - 2 * x) };
+  const y = Math.min(1, Math.max(0, (x - 0.3) / 0.4));   // hold each photo, then fade across the middle stretch: less double-exposure
+  return { a, b, x: y * y * (3 - 2 * y) };
 }
 let lastLightUpdate = -1e9;
 function updateSeries() {
@@ -1095,7 +1096,7 @@ scene.onBeforeRenderObservable.add(() => {
 });
 engine.runRenderLoop(() => scene.render());
 document.getElementById('loading').remove();
-window.DS = { setView, scene, engine, camera, VIEWS, setVista, openArches: () => archBtn.click(), setZoom: z => { zoom = z; fit(); }, advance: sec => { t += sec; } };
+window.DS = { setView, scene, engine, camera, VIEWS, setVista, openArches: () => archBtn.click(), setZoom: z => { zoom = z; fit(); }, advance: sec => { t += sec; }, setHour: h => { timeMode = 'fixed'; fixedHour = h; timeSel.value = 'fixed'; } };
 await scene.whenReadyAsync(); window.DS_READY = true;
 })().catch(e => { console.error(e); const l = document.getElementById('loading'); if (l) l.textContent = 'Error: ' + e.message; });
 </script>

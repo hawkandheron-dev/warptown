@@ -41,8 +41,6 @@ SERIES = {
                'qwantani_afternoon', 'qwantani_late_afternoon', 'qwantani_sunset', 'qwantani_dusk_1', 'qwantani_dusk_2', 'qwantani_night',
                'qwantani_moonrise', 'qwantani_moon_noon']),
   'rogland': ('Rogland, through the day and night', ['rogland_overcast', 'rogland_sunset', 'rogland_clear_night', 'rogland_moonlit_night']),
-  'kloppenheim': ('Kloppenheim, through the day and night', ['kloppenheim_05', 'kloppenheim_03', 'kloppenheim_06', 'kloppenheim_01', 'kloppenheim_04',
-                  'kloppenheim_07', 'kloppenheim_02']),
   'aarfontein': ('Aarfontein, dusk to sunrise', ['aarfontein_dusk', 'aarfontein_dawn', 'aarfontein_dawn_2', 'aarfontein_sunrise']),
   'lakeside': ('Lakeside, through the day and night', ['lakeside_dawn', 'lakeside_sunrise', 'lakeside', 'lakeside_night']),
 }
@@ -133,6 +131,10 @@ def main():
             except Exception as ex:
                 print('failed', key, ex, file=sys.stderr)
         if len(frames) < 2: continue
+        noon = max(frames, key=lambda f: f['sunEl'] if f['sunlit'] and f['mean'] > 0.2 else -90)   # some sets are stamped in local time, some in UTC (a bright moon isn't the sun):
+        if noon['sunlit'] and noon['sunEl'] > 30:                              # anchor the highest sun at about 12:30
+            off = 12.5 - noon['hour']
+            for f in frames: f['hour'] = round((f['hour'] + off) % 24, 2)
         frames.sort(key=lambda f: f['hour'])
         day = max(frames, key=lambda f: f['mean'])                                   # face away from the brightest frame's sun
         facing = (day['sunU'] - day['shift'] + 0.5) % 1 if day['sunlit'] and day['sunEl'] > 14 else 0.5

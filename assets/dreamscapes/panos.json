@@ -1822,5 +1822,912 @@
   ],
   "mean": 0.066,
   "mask": "mask_pano_eso0932a.png"
+ },
+ {
+  "id": "series_kiara",
+  "name": "Kiara, through the day",
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "series": [
+   {
+    "key": "kiara_1_dawn",
+    "file": "pano_kiara_1_dawn.jpg",
+    "hour": 6.59,
+    "shift": 0.0,
+    "align": 0.0,
+    "sunU": 0.587,
+    "sunEl": 3.9,
+    "sunlit": true,
+    "sky": [
+     0.611,
+     0.617,
+     0.844
+    ],
+    "horizon": [
+     0.381,
+     0.296,
+     0.339
+    ],
+    "mean": 0.482,
+    "authors": "Greg Zaal",
+    "mask": "mask_pano_kiara_1_dawn.png"
+   },
+   {
+    "key": "kiara_2_sunrise",
+    "file": "pano_kiara_2_sunrise.jpg",
+    "hour": 7.3,
+    "shift": 0.999,
+    "align": 8.1,
+    "sunU": 0.616,
+    "sunEl": 4.6,
+    "sunlit": true,
+    "sky": [
+     0.482,
+     0.554,
+     0.715
+    ],
+    "horizon": [
+     0.444,
+     0.424,
+     0.375
+    ],
+    "mean": 0.435,
+    "authors": "Greg Zaal",
+    "mask": "mask_pano_kiara_2_sunrise.png"
+   },
+   {
+    "key": "kiara_3_morning",
+    "file": "pano_kiara_3_morning.jpg",
+    "hour": 8.6,
+    "shift": 0.9678,
+    "align": 5.2,
+    "sunU": 0.616,
+    "sunEl": 22.1,
+    "sunlit": true,
+    "sky": [
+     0.508,
+     0.55,
+     0.676
+    ],
+    "horizon": [
+     0.437,
+     0.418,
+     0.397
+    ],
+    "mean": 0.488,
+    "authors": "Greg Zaal",
+    "mask": "mask_pano_kiara_3_morning.png"
+   },
+   {
+    "key": "kiara_4_mid-morning",
+    "file": "pano_kiara_4_mid-morning.jpg",
+    "hour": 9.75,
+    "shift": 0.9307,
+    "align": 5.7,
+    "sunU": 0.616,
+    "sunEl": 35.5,
+    "sunlit": true,
+    "sky": [
+     0.329,
+     0.416,
+     0.651
+    ],
+    "horizon": [
+     0.462,
+     0.446,
+     0.439
+    ],
+    "mean": 0.48,
+    "authors": "Greg Zaal",
+    "mask": "mask_pano_kiara_4_mid-morning.png"
+   },
+   {
+    "key": "kiara_5_noon",
+    "file": "pano_kiara_5_noon.jpg",
+    "hour": 12.5,
+    "shift": 0.7852,
+    "align": 13.9,
+    "sunU": 0.618,
+    "sunEl": 51.0,
+    "sunlit": true,
+    "sky": [
+     0.315,
+     0.398,
+     0.625
+    ],
+    "horizon": [
+     0.434,
+     0.415,
+     0.406
+    ],
+    "mean": 0.481,
+    "authors": "Greg Zaal",
+    "mask": "mask_pano_kiara_5_noon.png"
+   },
+   {
+    "key": "kiara_6_afternoon",
+    "file": "pano_kiara_6_afternoon.jpg",
+    "hour": 14.95,
+    "shift": 0.6572,
+    "align": 12.8,
+    "sunU": 0.616,
+    "sunEl": 36.9,
+    "sunlit": true,
+    "sky": [
+     0.336,
+     0.418,
+     0.64
+    ],
+    "horizon": [
+     0.455,
+     0.439,
+     0.431
+    ],
+    "mean": 0.482,
+    "authors": "Greg Zaal",
+    "mask": "mask_pano_kiara_6_afternoon.png"
+   },
+   {
+    "key": "kiara_7_late-afternoon",
+    "file": "pano_kiara_7_late-afternoon.jpg",
+    "hour": 17.45,
+    "shift": 0.5869,
+    "align": 6.0,
+    "sunU": 0.616,
+    "sunEl": 8.1,
+    "sunlit": true,
+    "sky": [
+     0.436,
+     0.552,
+     0.765
+    ],
+    "horizon": [
+     0.527,
+     0.515,
+     0.465
+    ],
+    "mean": 0.48,
+    "authors": "Greg Zaal",
+    "mask": "mask_pano_kiara_7_late-afternoon.png"
+   },
+   {
+    "key": "kiara_8_sunset",
+    "file": "pano_kiara_8_sunset.jpg",
+    "hour": 17.82,
+    "shift": 0.5791,
+    "align": 4.4,
+    "sunU": 0.616,
+    "sunEl": 3.9,
+    "sunlit": true,
+    "sky": [
+     0.536,
+     0.632,
+     0.785
+    ],
+    "horizon": [
+     0.506,
+     0.474,
+     0.396
+    ],
+    "mean": 0.488,
+    "authors": "Greg Zaal",
+    "mask": "mask_pano_kiara_8_sunset.png"
+   },
+   {
+    "key": "kiara_9_dusk",
+    "file": "pano_kiara_9_dusk.jpg",
+    "hour": 18.17,
+    "shift": 0.5771,
+    "align": 10.4,
+    "sunU": 0.653,
+    "sunEl": 5.3,
+    "sunlit": true,
+    "sky": [
+     0.617,
+     0.669,
+     0.816
+    ],
+    "horizon": [
+     0.404,
+     0.382,
+     0.397
+    ],
+    "mean": 0.481,
+    "authors": "Greg Zaal",
+    "mask": "mask_pano_kiara_9_dusk.png"
+   }
+  ],
+  "file": "pano_kiara_1_dawn.jpg",
+  "facing": 0.148,
+  "sunU": 0.616,
+  "sunEl": 22.1,
+  "sunlit": true,
+  "sky": [
+   0.508,
+   0.55,
+   0.676
+  ],
+  "horizon": [
+   0.437,
+   0.418,
+   0.397
+  ],
+  "mean": 0.488
+ },
+ {
+  "id": "series_qwantani",
+  "name": "Qwantani, through the day and night",
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal, Jarod Guest, Jarod Guest",
+  "series": [
+   {
+    "key": "qwantani_dawn",
+    "file": "pano_qwantani_dawn.jpg",
+    "hour": 6.67,
+    "shift": 0.0,
+    "align": 0.0,
+    "sunU": 0.599,
+    "sunEl": 10.2,
+    "sunlit": true,
+    "sky": [
+     0.556,
+     0.596,
+     0.68
+    ],
+    "horizon": [
+     0.563,
+     0.537,
+     0.538
+    ],
+    "mean": 0.444,
+    "authors": "Greg Zaal, Jarod Guest",
+    "mask": "mask_pano_qwantani_dawn.png"
+   },
+   {
+    "key": "qwantani_sunrise",
+    "file": "pano_qwantani_sunrise.jpg",
+    "hour": 6.92,
+    "shift": 0.9932,
+    "align": 32.4,
+    "sunU": 0.601,
+    "sunEl": 1.8,
+    "sunlit": true,
+    "sky": [
+     0.635,
+     0.721,
+     0.817
+    ],
+    "horizon": [
+     0.644,
+     0.613,
+     0.603
+    ],
+    "mean": 0.497,
+    "authors": "Greg Zaal, Jarod Guest",
+    "mask": "mask_pano_qwantani_sunrise.png"
+   },
+   {
+    "key": "qwantani_morning",
+    "file": "pano_qwantani_morning.jpg",
+    "hour": 8.35,
+    "shift": 0.9609,
+    "align": 21.6,
+    "sunU": 0.604,
+    "sunEl": 20.7,
+    "sunlit": true,
+    "sky": [
+     0.496,
+     0.597,
+     0.719
+    ],
+    "horizon": [
+     0.711,
+     0.707,
+     0.694
+    ],
+    "mean": 0.493,
+    "authors": "Jarod Guest",
+    "mask": "mask_pano_qwantani_morning.png"
+   },
+   {
+    "key": "qwantani_mid_morning",
+    "file": "pano_qwantani_mid_morning.jpg",
+    "hour": 10.29,
+    "shift": 0.8975,
+    "align": 31.1,
+    "sunU": 0.599,
+    "sunEl": 41.8,
+    "sunlit": true,
+    "sky": [
+     0.466,
+     0.567,
+     0.695
+    ],
+    "horizon": [
+     0.636,
+     0.64,
+     0.647
+    ],
+    "mean": 0.494,
+    "authors": "Greg Zaal, Jarod Guest",
+    "mask": "mask_pano_qwantani_mid_morning.png"
+   },
+   {
+    "key": "qwantani_noon",
+    "file": "pano_qwantani_noon.jpg",
+    "hour": 12.5,
+    "shift": 0.7734,
+    "align": 22.7,
+    "sunU": 0.597,
+    "sunEl": 51.0,
+    "sunlit": true,
+    "sky": [
+     0.404,
+     0.516,
+     0.666
+    ],
+    "horizon": [
+     0.6,
+     0.611,
+     0.62
+    ],
+    "mean": 0.493,
+    "authors": "Greg Zaal, Jarod Guest",
+    "mask": "mask_pano_qwantani_noon.png"
+   },
+   {
+    "key": "qwantani_afternoon",
+    "file": "pano_qwantani_afternoon.jpg",
+    "hour": 14.27,
+    "shift": 0.6768,
+    "align": 22.2,
+    "sunU": 0.597,
+    "sunEl": 41.8,
+    "sunlit": true,
+    "sky": [
+     0.412,
+     0.525,
+     0.676
+    ],
+    "horizon": [
+     0.642,
+     0.652,
+     0.656
+    ],
+    "mean": 0.493,
+    "authors": "Greg Zaal, Jarod Guest",
+    "mask": "mask_pano_qwantani_afternoon.png"
+   },
+   {
+    "key": "qwantani_late_afternoon",
+    "file": "pano_qwantani_late_afternoon.jpg",
+    "hour": 16.27,
+    "shift": 0.6104,
+    "align": 19.5,
+    "sunU": 0.601,
+    "sunEl": 21.4,
+    "sunlit": true,
+    "sky": [
+     0.544,
+     0.638,
+     0.744
+    ],
+    "horizon": [
+     0.69,
+     0.676,
+     0.643
+    ],
+    "mean": 0.497,
+    "authors": "Greg Zaal, Jarod Guest",
+    "mask": "mask_pano_qwantani_late_afternoon.png"
+   },
+   {
+    "key": "qwantani_sunset",
+    "file": "pano_qwantani_sunset.jpg",
+    "hour": 17.35,
+    "shift": 0.5859,
+    "align": 19.3,
+    "sunU": 0.608,
+    "sunEl": 13.7,
+    "sunlit": false,
+    "sky": [
+     0.597,
+     0.708,
+     0.824
+    ],
+    "horizon": [
+     0.703,
+     0.647,
+     0.595
+    ],
+    "mean": 0.493,
+    "authors": "Greg Zaal, Jarod Guest",
+    "mask": "mask_pano_qwantani_sunset.png"
+   },
+   {
+    "key": "qwantani_dusk_1",
+    "file": "pano_qwantani_dusk_1.jpg",
+    "hour": 17.99,
+    "shift": 0.5859,
+    "align": 31.9,
+    "sunU": 0.577,
+    "sunEl": 22.9,
+    "sunlit": true,
+    "sky": [
+     0.721,
+     0.784,
+     0.875
+    ],
+    "horizon": [
+     0.54,
+     0.564,
+     0.616
+    ],
+    "mean": 0.515,
+    "authors": "Greg Zaal, Jarod Guest",
+    "mask": "mask_pano_qwantani_dusk_1.png"
+   },
+   {
+    "key": "qwantani_dusk_2",
+    "file": "pano_qwantani_dusk_2.jpg",
+    "hour": 18.3,
+    "shift": 0.5723,
+    "align": 30.0,
+    "sunU": 0.589,
+    "sunEl": 13.7,
+    "sunlit": false,
+    "sky": [
+     0.669,
+     0.669,
+     0.797
+    ],
+    "horizon": [
+     0.627,
+     0.543,
+     0.602
+    ],
+    "mean": 0.493,
+    "authors": "Greg Zaal, Jarod Guest",
+    "mask": "mask_pano_qwantani_dusk_2.png"
+   },
+   {
+    "key": "qwantani_night",
+    "file": "pano_qwantani_night.jpg",
+    "hour": 18.92,
+    "shift": 0.4268,
+    "align": 9.4,
+    "sunU": 0.595,
+    "sunEl": 0.4,
+    "sunlit": false,
+    "sky": [
+     0.4,
+     0.383,
+     0.382
+    ],
+    "horizon": [
+     0.504,
+     0.518,
+     0.485
+    ],
+    "mean": 0.345,
+    "authors": "Greg Zaal, Jarod Guest",
+    "mask": "mask_pano_qwantani_night.png"
+   },
+   {
+    "key": "qwantani_moonrise",
+    "file": "pano_qwantani_moonrise.jpg",
+    "hour": 19.89,
+    "shift": 0.0439,
+    "align": 24.1,
+    "sunU": 0.599,
+    "sunEl": 14.4,
+    "sunlit": true,
+    "sky": [
+     0.44,
+     0.601,
+     0.752
+    ],
+    "horizon": [
+     0.677,
+     0.699,
+     0.707
+    ],
+    "mean": 0.493,
+    "authors": "Greg Zaal, Jarod Guest",
+    "mask": "mask_pano_qwantani_moonrise.png"
+   },
+   {
+    "key": "qwantani_moon_noon",
+    "file": "pano_qwantani_moon_noon.jpg",
+    "hour": 21.3,
+    "shift": 0.0146,
+    "align": 20.4,
+    "sunU": 0.597,
+    "sunEl": 61.5,
+    "sunlit": true,
+    "sky": [
+     0.405,
+     0.533,
+     0.668
+    ],
+    "horizon": [
+     0.565,
+     0.558,
+     0.564
+    ],
+    "mean": 0.492,
+    "authors": "Greg Zaal, Jarod Guest",
+    "mask": "mask_pano_qwantani_moon_noon.png"
+   }
+  ],
+  "file": "pano_qwantani_dawn.jpg",
+  "facing": 0.491,
+  "sunU": 0.577,
+  "sunEl": 22.9,
+  "sunlit": true,
+  "sky": [
+   0.721,
+   0.784,
+   0.875
+  ],
+  "horizon": [
+   0.54,
+   0.564,
+   0.616
+  ],
+  "mean": 0.515
+ },
+ {
+  "id": "series_rogland",
+  "name": "Rogland, through the day and night",
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal",
+  "series": [
+   {
+    "key": "rogland_moonlit_night",
+    "file": "pano_rogland_moonlit_night.jpg",
+    "hour": 6.75,
+    "shift": 0.9473,
+    "align": 24.4,
+    "sunU": 0.601,
+    "sunEl": 29.9,
+    "sunlit": true,
+    "sky": [
+     0.381,
+     0.482,
+     0.616
+    ],
+    "horizon": [
+     0.444,
+     0.416,
+     0.331
+    ],
+    "mean": 0.495,
+    "authors": "Greg Zaal",
+    "mask": "mask_pano_rogland_moonlit_night.png"
+   },
+   {
+    "key": "rogland_overcast",
+    "file": "pano_rogland_overcast.jpg",
+    "hour": 8.23,
+    "shift": 0.0,
+    "align": 0.0,
+    "sunU": 0.784,
+    "sunEl": 25.0,
+    "sunlit": false,
+    "sky": [
+     0.689,
+     0.797,
+     0.926
+    ],
+    "horizon": [
+     0.251,
+     0.271,
+     0.305
+    ],
+    "mean": 0.535,
+    "authors": "Greg Zaal",
+    "mask": "mask_pano_rogland_overcast.png"
+   },
+   {
+    "key": "rogland_sunset",
+    "file": "pano_rogland_sunset.jpg",
+    "hour": 18.71,
+    "shift": 0.6875,
+    "align": 5.5,
+    "sunU": 0.601,
+    "sunEl": 13.0,
+    "sunlit": true,
+    "sky": [
+     0.467,
+     0.618,
+     0.783
+    ],
+    "horizon": [
+     0.501,
+     0.487,
+     0.43
+    ],
+    "mean": 0.492,
+    "authors": "Greg Zaal",
+    "mask": "mask_pano_rogland_sunset.png"
+   },
+   {
+    "key": "rogland_clear_night",
+    "file": "pano_rogland_clear_night.jpg",
+    "hour": 22.56,
+    "shift": 0.6201,
+    "align": 31.1,
+    "sunU": 0.612,
+    "sunEl": 69.3,
+    "sunlit": false,
+    "sky": [
+     0.336,
+     0.337,
+     0.348
+    ],
+    "horizon": [
+     0.19,
+     0.145,
+     0.123
+    ],
+    "mean": 0.247,
+    "authors": "Greg Zaal",
+    "mask": "mask_pano_rogland_clear_night.png"
+   }
+  ],
+  "file": "pano_rogland_moonlit_night.jpg",
+  "facing": 0.5,
+  "sunU": 0.784,
+  "sunEl": 25.0,
+  "sunlit": false,
+  "sky": [
+   0.689,
+   0.797,
+   0.926
+  ],
+  "horizon": [
+   0.251,
+   0.271,
+   0.305
+  ],
+  "mean": 0.535
+ },
+ {
+  "id": "series_aarfontein",
+  "name": "Aarfontein, dusk to sunrise",
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Dario Barresi, Jarod Guest, Greg Zaal",
+  "series": [
+   {
+    "key": "aarfontein_dawn",
+    "file": "pano_aarfontein_dawn.jpg",
+    "hour": 5.97,
+    "shift": 0.6572,
+    "align": 4.3,
+    "sunU": 0.55,
+    "sunEl": 2.5,
+    "sunlit": true,
+    "sky": [
+     0.429,
+     0.483,
+     0.656
+    ],
+    "horizon": [
+     0.583,
+     0.577,
+     0.602
+    ],
+    "mean": 0.376,
+    "authors": "Jarod Guest, Greg Zaal",
+    "mask": "mask_pano_aarfontein_dawn.png"
+   },
+   {
+    "key": "aarfontein_dawn_2",
+    "file": "pano_aarfontein_dawn_2.jpg",
+    "hour": 6.35,
+    "shift": 0.6387,
+    "align": 8.7,
+    "sunU": 0.595,
+    "sunEl": 3.9,
+    "sunlit": true,
+    "sky": [
+     0.608,
+     0.655,
+     0.756
+    ],
+    "horizon": [
+     0.612,
+     0.578,
+     0.559
+    ],
+    "mean": 0.483,
+    "authors": "Dario Barresi",
+    "mask": "mask_pano_aarfontein_dawn_2.png"
+   },
+   {
+    "key": "aarfontein_sunrise",
+    "file": "pano_aarfontein_sunrise.jpg",
+    "hour": 6.75,
+    "shift": 0.6309,
+    "align": 8.4,
+    "sunU": 0.601,
+    "sunEl": 0.4,
+    "sunlit": true,
+    "sky": [
+     0.525,
+     0.607,
+     0.708
+    ],
+    "horizon": [
+     0.629,
+     0.587,
+     0.525
+    ],
+    "mean": 0.445,
+    "authors": "Dario Barresi",
+    "mask": "mask_pano_aarfontein_sunrise.png"
+   },
+   {
+    "key": "aarfontein_dusk",
+    "file": "pano_aarfontein_dusk.jpg",
+    "hour": 20.52,
+    "shift": 0.0,
+    "align": 0.0,
+    "sunU": 0.601,
+    "sunEl": 16.5,
+    "sunlit": false,
+    "sky": [
+     0.704,
+     0.732,
+     0.79
+    ],
+    "horizon": [
+     0.482,
+     0.499,
+     0.516
+    ],
+    "mean": 0.524,
+    "authors": "Dario Barresi",
+    "mask": "mask_pano_aarfontein_dusk.png"
+   }
+  ],
+  "file": "pano_aarfontein_dawn.jpg",
+  "facing": 0.5,
+  "sunU": 0.601,
+  "sunEl": 16.5,
+  "sunlit": false,
+  "sky": [
+   0.704,
+   0.732,
+   0.79
+  ],
+  "horizon": [
+   0.482,
+   0.499,
+   0.516
+  ],
+  "mean": 0.524
+ },
+ {
+  "id": "series_lakeside",
+  "name": "Lakeside, through the day and night",
+  "source": "Poly Haven",
+  "licence": "CC0",
+  "credit": "Greg Zaal, Greg Zaal, Jarod Guest",
+  "series": [
+   {
+    "key": "lakeside_dawn",
+    "file": "pano_lakeside_dawn.jpg",
+    "hour": 6.0,
+    "shift": 0.0,
+    "align": 0.0,
+    "sunU": 0.606,
+    "sunEl": 8.1,
+    "sunlit": true,
+    "sky": [
+     0.568,
+     0.609,
+     0.699
+    ],
+    "horizon": [
+     0.547,
+     0.513,
+     0.489
+    ],
+    "mean": 0.448,
+    "authors": "Greg Zaal, Jarod Guest",
+    "mask": "mask_pano_lakeside_dawn.png"
+   },
+   {
+    "key": "lakeside_sunrise",
+    "file": "pano_lakeside_sunrise.jpg",
+    "hour": 6.52,
+    "shift": 0.9941,
+    "align": 7.7,
+    "sunU": 0.601,
+    "sunEl": 5.3,
+    "sunlit": true,
+    "sky": [
+     0.591,
+     0.676,
+     0.76
+    ],
+    "horizon": [
+     0.718,
+     0.659,
+     0.549
+    ],
+    "mean": 0.498,
+    "authors": "Greg Zaal, Jarod Guest",
+    "mask": "mask_pano_lakeside_sunrise.png"
+   },
+   {
+    "key": "lakeside",
+    "file": "pano_lakeside.jpg",
+    "hour": 12.5,
+    "shift": 0.0,
+    "align": 1.3,
+    "sunU": 0.601,
+    "sunEl": 32.0,
+    "sunlit": true,
+    "sky": [
+     0.424,
+     0.542,
+     0.756
+    ],
+    "horizon": [
+     0.514,
+     0.559,
+     0.598
+    ],
+    "mean": 0.477,
+    "authors": "Greg Zaal",
+    "mask": "mask_pano_lakeside.png"
+   },
+   {
+    "key": "lakeside_night",
+    "file": "pano_lakeside_night.jpg",
+    "hour": 19.4,
+    "shift": 0.0371,
+    "align": 5.0,
+    "sunU": 0.429,
+    "sunEl": 1.1,
+    "sunlit": false,
+    "sky": [
+     0.415,
+     0.421,
+     0.468
+    ],
+    "horizon": [
+     0.446,
+     0.384,
+     0.293
+    ],
+    "mean": 0.343,
+    "authors": "Greg Zaal, Jarod Guest",
+    "mask": "mask_pano_lakeside_night.png"
+   }
+  ],
+  "file": "pano_lakeside_dawn.jpg",
+  "facing": 0.5,
+  "sunU": 0.601,
+  "sunEl": 5.3,
+  "sunlit": true,
+  "sky": [
+   0.591,
+   0.676,
+   0.76
+  ],
+  "horizon": [
+   0.718,
+   0.659,
+   0.549
+  ],
+  "mean": 0.498
  }
 ]

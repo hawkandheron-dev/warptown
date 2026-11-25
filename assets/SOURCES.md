@@ -57,6 +57,8 @@ and a line in the About section.
 - `pano_*.jpg` and `panos.json`: 76 full-sphere panoramas fetched and resized to 4096 × 2048 by `tools/fetch_panoramas.py`:
   69 Poly Haven HDRIs (tonemapped JPGs, CC0; authors in `panos.json`) and 7 ESO panoramas (CC BY 4.0; credits such as
   ESO/P. Horálek, ESO/Y. Beletsky, ESO/S. Brunier in `panos.json`). Each credit is shown in Dreamscapes when you face the arch.
+  Also the time-of-day sets (Poly Haven, CC0): kiara_1–9, qwantani (13 hours), rogland (4), aarfontein (4), lakeside (4).
+- `mask_pano_*.png`: sky / water / plant masks made by `tools/make_pano_masks.py`, editable in `tools/pano_workshop.html`.
 - `travertine_*.jpg` (Poly Haven "Marble 01") and `plaster_*.jpg` (Poly Haven "Beige Wall 001"): diffuse and OpenGL normal maps at 1K, CC0.
 - `ilmaren_from_eressea.jpg`: Warptown's own finished Ilmaren, rendered by the game headless from Eressea's base
   (`tools/capture_ilmaren.js`), mapped onto the giant in Dreamscapes' Eressea vista.
