@@ -20,7 +20,8 @@
    0.463,
    0.345
   ],
-  "mean": 0.495
+  "mean": 0.495,
+  "mask": "mask_pano_alps_field.png"
  },
  {
   "source": "Poly Haven",
@@ -43,7 +44,8 @@
    0.356,
    0.3
   ],
-  "mean": 0.546
+  "mean": 0.546,
+  "mask": "mask_pano_bell_park_pier.png"
  },
  {
   "source": "Poly Haven",
@@ -66,7 +68,8 @@
    0.387,
    0.319
   ],
-  "mean": 0.453
+  "mean": 0.453,
+  "mask": "mask_pano_bergen.png"
  },
  {
   "source": "Poly Haven",
@@ -89,7 +92,8 @@
    0.486,
    0.446
   ],
-  "mean": 0.477
+  "mean": 0.477,
+  "mask": "mask_pano_blouberg_sunrise_2.png"
  },
  {
   "source": "Poly Haven",
@@ -112,7 +116,8 @@
    0.281,
    0.264
   ],
-  "mean": 0.441
+  "mean": 0.441,
+  "mask": "mask_pano_blue_grotto.png"
  },
  {
   "source": "Poly Haven",
@@ -135,7 +140,8 @@
    0.515,
    0.487
   ],
-  "mean": 0.622
+  "mean": 0.622,
+  "mask": "mask_pano_cannon.png"
  },
  {
   "source": "Poly Haven",
@@ -158,7 +164,8 @@
    0.594,
    0.54
   ],
-  "mean": 0.486
+  "mean": 0.486,
+  "mask": "mask_pano_cape_hill.png"
  },
  {
   "source": "Poly Haven",
@@ -181,7 +188,8 @@
    0.347,
    0.32
   ],
-  "mean": 0.456
+  "mean": 0.456,
+  "mask": "mask_pano_cayley_lookout.png"
  },
  {
   "source": "Poly Haven",
@@ -204,7 +212,8 @@
    0.395,
    0.339
   ],
-  "mean": 0.549
+  "mean": 0.549,
+  "mask": "mask_pano_champagne_castle_1.png"
  },
  {
   "source": "Poly Haven",
@@ -227,7 +236,8 @@
    0.32,
    0.191
   ],
-  "mean": 0.454
+  "mean": 0.454,
+  "mask": "mask_pano_cliffside.png"
  },
  {
   "source": "Poly Haven",
@@ -250,7 +260,8 @@
    0.197,
    0.148
   ],
-  "mean": 0.464
+  "mean": 0.464,
+  "mask": "mask_pano_crystal_falls.png"
  },
  {
   "source": "Poly Haven",
@@ -273,7 +284,8 @@
    0.264,
    0.192
   ],
-  "mean": 0.291
+  "mean": 0.291,
+  "mask": "mask_pano_dikhololo_night.png"
  },
  {
   "source": "Poly Haven",
@@ -296,7 +308,8 @@
    0.703,
    0.75
   ],
-  "mean": 0.489
+  "mean": 0.489,
+  "mask": "mask_pano_drakensberg_solitary_mountain.png"
  },
  {
   "source": "Poly Haven",
@@ -319,7 +332,8 @@
    0.308,
    0.255
   ],
-  "mean": 0.474
+  "mean": 0.474,
+  "mask": "mask_pano_felsenlabyrinth.png"
  },
  {
   "source": "Poly Haven",
@@ -342,7 +356,8 @@
    0.421,
    0.431
   ],
-  "mean": 0.562
+  "mean": 0.562,
+  "mask": "mask_pano_fish_hoek_beach.png"
  },
  {
   "source": "Poly Haven",
@@ -365,7 +380,8 @@
    0.53,
    0.441
   ],
-  "mean": 0.52
+  "mean": 0.52,
+  "mask": "mask_pano_flamingo_pan.png"
  },
  {
   "source": "Poly Haven",
@@ -388,7 +404,8 @@
    0.361,
    0.261
   ],
-  "mean": 0.474
+  "mean": 0.474,
+  "mask": "mask_pano_forest_cave.png"
  },
  {
   "source": "Poly Haven",
@@ -411,7 +428,8 @@
    0.391,
    0.358
   ],
-  "mean": 0.521
+  "mean": 0.521,
+  "mask": "mask_pano_fouriesburg_mountain_cloudy.png"
  },
  {
   "source": "Poly Haven",
@@ -434,7 +452,8 @@
    0.525,
    0.494
   ],
-  "mean": 0.491
+  "mean": 0.491,
+  "mask": "mask_pano_fouriesburg_mountain_lookout.png"
  },
  {
   "source": "Poly Haven",
@@ -457,7 +476,8 @@
    0.477,
    0.443
   ],
-  "mean": 0.49
+  "mean": 0.49,
+  "mask": "mask_pano_frozen_lake.png"
  },
  {
   "source": "Poly Haven",
@@ -480,7 +500,8 @@
    0.377,
    0.31
   ],
-  "mean": 0.43
+  "mean": 0.43,
+  "mask": "mask_pano_goegap.png"
  },
  {
   "source": "Poly Haven",
@@ -503,7 +524,8 @@
    0.489,
    0.407
   ],
-  "mean": 0.512
+  "mean": 0.512,
+  "mask": "mask_pano_golden_gate_hills.png"
  },
  {
   "source": "Poly Haven",
@@ -526,7 +548,8 @@
    0.555,
    0.552
   ],
-  "mean": 0.492
+  "mean": 0.492,
+  "mask": "mask_pano_harties_cliff_view.png"
  },
  {
   "source": "Poly Haven",
@@ -549,7 +572,8 @@
    0.281,
    0.199
   ],
-  "mean": 0.475
+  "mean": 0.475,
+  "mask": "mask_pano_herkulessaulen.png"
  },
  {
   "source": "Poly Haven",
@@ -572,7 +596,8 @@
    0.58,
    0.634
   ],
-  "mean": 0.499
+  "mean": 0.499,
+  "mask": "mask_pano_horn-koppe_snow.png"
  },
  {
   "source": "Poly Haven",
@@ -595,7 +620,8 @@
    0.337,
    0.274
   ],
-  "mean": 0.49
+  "mean": 0.49,
+  "mask": "mask_pano_immenstadter_horn.png"
  },
  {
   "source": "Poly Haven",
@@ -618,7 +644,8 @@
    0.296,
    0.339
   ],
-  "mean": 0.482
+  "mean": 0.482,
+  "mask": "mask_pano_kiara_1_dawn.png"
  },
  {
   "source": "Poly Haven",
@@ -641,7 +668,8 @@
    0.474,
    0.396
   ],
-  "mean": 0.488
+  "mean": 0.488,
+  "mask": "mask_pano_kiara_8_sunset.png"
  },
  {
   "source": "Poly Haven",
@@ -664,7 +692,8 @@
    0.327,
    0.349
   ],
-  "mean": 0.527
+  "mean": 0.527,
+  "mask": "mask_pano_klippad_dawn_1.png"
  },
  {
   "source": "Poly Haven",
@@ -687,7 +716,8 @@
    0.462,
    0.479
   ],
-  "mean": 0.482
+  "mean": 0.482,
+  "mask": "mask_pano_kloofendal_48d_partly_cloudy.png"
  },
  {
   "source": "Poly Haven",
@@ -710,7 +740,8 @@
    0.749,
    0.76
   ],
-  "mean": 0.614
+  "mean": 0.614,
+  "mask": "mask_pano_kloofendal_misty_morning.png"
  },
  {
   "source": "Poly Haven",
@@ -733,7 +764,8 @@
    0.345,
    0.322
   ],
-  "mean": 0.506
+  "mean": 0.506,
+  "mask": "mask_pano_lago_disola.png"
  },
  {
   "source": "Poly Haven",
@@ -756,7 +788,8 @@
    0.559,
    0.598
   ],
-  "mean": 0.477
+  "mean": 0.477,
+  "mask": "mask_pano_lakeside.png"
  },
  {
   "source": "Poly Haven",
@@ -779,7 +812,8 @@
    0.384,
    0.293
   ],
-  "mean": 0.343
+  "mean": 0.343,
+  "mask": "mask_pano_lakeside_night.png"
  },
  {
   "source": "Poly Haven",
@@ -802,7 +836,8 @@
    0.659,
    0.549
   ],
-  "mean": 0.498
+  "mean": 0.498,
+  "mask": "mask_pano_lakeside_sunrise.png"
  },
  {
   "source": "Poly Haven",
@@ -825,7 +860,8 @@
    0.249,
    0.135
   ],
-  "mean": 0.334
+  "mean": 0.334,
+  "mask": "mask_pano_lauter_waterfall.png"
  },
  {
   "source": "Poly Haven",
@@ -848,7 +884,8 @@
    0.555,
    0.494
   ],
-  "mean": 0.526
+  "mean": 0.526,
+  "mask": "mask_pano_misty_pines.png"
  },
  {
   "source": "Poly Haven",
@@ -871,7 +908,8 @@
    0.401,
    0.354
   ],
-  "mean": 0.503
+  "mean": 0.503,
+  "mask": "mask_pano_montorfano.png"
  },
  {
   "source": "Poly Haven",
@@ -894,7 +932,8 @@
    0.388,
    0.286
   ],
-  "mean": 0.471
+  "mean": 0.471,
+  "mask": "mask_pano_mossy_forest.png"
  },
  {
   "source": "Poly Haven",
@@ -917,7 +956,8 @@
    0.57,
    0.618
   ],
-  "mean": 0.495
+  "mean": 0.495,
+  "mask": "mask_pano_passendorf_snow.png"
  },
  {
   "source": "Poly Haven",
@@ -940,7 +980,8 @@
    0.429,
    0.443
   ],
-  "mean": 0.453
+  "mean": 0.453,
+  "mask": "mask_pano_pink_sunrise.png"
  },
  {
   "source": "Poly Haven",
@@ -963,7 +1004,8 @@
    0.502,
    0.49
   ],
-  "mean": 0.5
+  "mean": 0.5,
+  "mask": "mask_pano_pisztyk.png"
  },
  {
   "source": "Poly Haven",
@@ -986,7 +1028,8 @@
    0.584,
    0.612
   ],
-  "mean": 0.492
+  "mean": 0.492,
+  "mask": "mask_pano_pizzo_pernice.png"
  },
  {
   "source": "Poly Haven",
@@ -1009,7 +1052,8 @@
    0.543,
    0.602
   ],
-  "mean": 0.493
+  "mean": 0.493,
+  "mask": "mask_pano_qwantani_dusk_2.png"
  },
  {
   "source": "Poly Haven",
@@ -1032,7 +1076,8 @@
    0.699,
    0.707
   ],
-  "mean": 0.493
+  "mean": 0.493,
+  "mask": "mask_pano_qwantani_moonrise.png"
  },
  {
   "source": "Poly Haven",
@@ -1055,7 +1100,8 @@
    0.518,
    0.485
   ],
-  "mean": 0.345
+  "mean": 0.345,
+  "mask": "mask_pano_qwantani_night.png"
  },
  {
   "source": "Poly Haven",
@@ -1078,7 +1124,8 @@
    0.493,
    0.34
   ],
-  "mean": 0.505
+  "mean": 0.505,
+  "mask": "mask_pano_rainforest_trail.png"
  },
  {
   "source": "Poly Haven",
@@ -1101,7 +1148,8 @@
    0.52,
    0.488
   ],
-  "mean": 0.443
+  "mean": 0.443,
+  "mask": "mask_pano_rocky_ridge.png"
  },
  {
   "source": "Poly Haven",
@@ -1124,7 +1172,8 @@
    0.145,
    0.123
   ],
-  "mean": 0.247
+  "mean": 0.247,
+  "mask": "mask_pano_rogland_clear_night.png"
  },
  {
   "source": "Poly Haven",
@@ -1147,7 +1196,8 @@
    0.416,
    0.331
   ],
-  "mean": 0.495
+  "mean": 0.495,
+  "mask": "mask_pano_rogland_moonlit_night.png"
  },
  {
   "source": "Poly Haven",
@@ -1170,7 +1220,8 @@
    0.487,
    0.43
   ],
-  "mean": 0.492
+  "mean": 0.492,
+  "mask": "mask_pano_rogland_sunset.png"
  },
  {
   "source": "Poly Haven",
@@ -1193,7 +1244,8 @@
    0.606,
    0.649
   ],
-  "mean": 0.439
+  "mean": 0.439,
+  "mask": "mask_pano_rustig_koppie.png"
  },
  {
   "source": "Poly Haven",
@@ -1216,7 +1268,8 @@
    0.211,
    0.112
   ],
-  "mean": 0.18
+  "mean": 0.18,
+  "mask": "mask_pano_satara_night_no_lamps.png"
  },
  {
   "source": "Poly Haven",
@@ -1239,7 +1292,8 @@
    0.384,
    0.32
   ],
-  "mean": 0.489
+  "mean": 0.489,
+  "mask": "mask_pano_secluded_beach.png"
  },
  {
   "source": "Poly Haven",
@@ -1262,7 +1316,8 @@
    0.364,
    0.322
   ],
-  "mean": 0.508
+  "mean": 0.508,
+  "mask": "mask_pano_shudu_lake.png"
  },
  {
   "source": "Poly Haven",
@@ -1285,7 +1340,8 @@
    0.628,
    0.553
   ],
-  "mean": 0.483
+  "mean": 0.483,
+  "mask": "mask_pano_simons_town_rocks.png"
  },
  {
   "source": "Poly Haven",
@@ -1308,7 +1364,8 @@
    0.561,
    0.46
   ],
-  "mean": 0.505
+  "mean": 0.505,
+  "mask": "mask_pano_small_harbour_sunset.png"
  },
  {
   "source": "Poly Haven",
@@ -1331,7 +1388,8 @@
    0.437,
    0.494
   ],
-  "mean": 0.49
+  "mean": 0.49,
+  "mask": "mask_pano_snowy_forest_path_01.png"
  },
  {
   "source": "Poly Haven",
@@ -1354,7 +1412,8 @@
    0.427,
    0.445
   ],
-  "mean": 0.481
+  "mean": 0.481,
+  "mask": "mask_pano_spiaggia_di_mondello.png"
  },
  {
   "source": "Poly Haven",
@@ -1377,7 +1436,8 @@
    0.253,
    0.195
   ],
-  "mean": 0.486
+  "mean": 0.486,
+  "mask": "mask_pano_sterkspruit_falls.png"
  },
  {
   "source": "Poly Haven",
@@ -1400,7 +1460,8 @@
    0.504,
    0.51
   ],
-  "mean": 0.494
+  "mean": 0.494,
+  "mask": "mask_pano_stierberg_sunrise.png"
  },
  {
   "source": "Poly Haven",
@@ -1423,7 +1484,8 @@
    0.525,
    0.507
   ],
-  "mean": 0.606
+  "mean": 0.606,
+  "mask": "mask_pano_sundowner_overlook.png"
  },
  {
   "source": "Poly Haven",
@@ -1446,7 +1508,8 @@
    0.406,
    0.416
   ],
-  "mean": 0.479
+  "mean": 0.479,
+  "mask": "mask_pano_sunset_in_the_chalk_quarry.png"
  },
  {
   "source": "Poly Haven",
@@ -1469,7 +1532,8 @@
    0.698,
    0.701
   ],
-  "mean": 0.479
+  "mean": 0.479,
+  "mask": "mask_pano_table_mountain_1.png"
  },
  {
   "source": "Poly Haven",
@@ -1492,7 +1556,8 @@
    0.603,
    0.584
   ],
-  "mean": 0.486
+  "mean": 0.486,
+  "mask": "mask_pano_toposcope_sunset.png"
  },
  {
   "source": "Poly Haven",
@@ -1515,7 +1580,8 @@
    0.5,
    0.483
   ],
-  "mean": 0.539
+  "mean": 0.539,
+  "mask": "mask_pano_umhlanga_sunrise.png"
  },
  {
   "source": "Poly Haven",
@@ -1538,7 +1604,8 @@
    0.572,
    0.545
   ],
-  "mean": 0.329
+  "mean": 0.329,
+  "mask": "mask_pano_valley_of_desolation.png"
  },
  {
   "source": "Poly Haven",
@@ -1561,7 +1628,8 @@
    0.511,
    0.55
   ],
-  "mean": 0.489
+  "mean": 0.489,
+  "mask": "mask_pano_white_cliff_top.png"
  },
  {
   "source": "Poly Haven",
@@ -1584,7 +1652,8 @@
    0.458,
    0.468
   ],
-  "mean": 0.481
+  "mean": 0.481,
+  "mask": "mask_pano_winter_lake_01.png"
  },
  {
   "source": "ESO",
@@ -1607,7 +1676,8 @@
    0.366,
    0.348
   ],
-  "mean": 0.281
+  "mean": 0.281,
+  "mask": "mask_pano_2016_04_09_ALMA_Dusk_FD360_Pano_Horalek-CC-ext.png"
  },
  {
   "source": "ESO",
@@ -1630,7 +1700,8 @@
    0.241,
    0.212
   ],
-  "mean": 0.188
+  "mean": 0.188,
+  "mask": "mask_pano_2016_04_06_VISTA_night_Pano-VTversion_CC.png"
  },
  {
   "source": "ESO",
@@ -1653,7 +1724,8 @@
    0.234,
    0.185
   ],
-  "mean": 0.221
+  "mean": 0.221,
+  "mask": "mask_pano_2016_04_09_ALMA_Central_Array_Reproj-CC.png"
  },
  {
   "source": "ESO",
@@ -1676,7 +1748,8 @@
    0.157,
    0.145
   ],
-  "mean": 0.158
+  "mean": 0.158,
+  "mask": "mask_pano_uhd-vlt-circular-cc-eq-extended.png"
  },
  {
   "source": "ESO",
@@ -1699,7 +1772,8 @@
    0.117,
    0.077
   ],
-  "mean": 0.12
+  "mean": 0.12,
+  "mask": "mask_pano_uhd-9428-panorama-eq-extended.png"
  },
  {
   "source": "ESO",
@@ -1722,7 +1796,8 @@
    0.259,
    0.208
   ],
-  "mean": 0.169
+  "mean": 0.169,
+  "mask": "mask_pano_2017_11_16_La_Silla_FD_12mm_MW-eq-CC.png"
  },
  {
   "source": "ESO",
@@ -1745,6 +1820,7 @@
    0.227,
    0.237
   ],
-  "mean": 0.066
+  "mean": 0.066,
+  "mask": "mask_pano_eso0932a.png"
  }
 ]

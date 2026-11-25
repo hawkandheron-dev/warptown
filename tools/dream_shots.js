@@ -50,7 +50,7 @@ function cached(url) {
     catch (e) { console.log('could not fetch', route.request().url()); await route.abort(); }
   });
   const t0 = Date.now();
-  await page.goto('http://dream.local/dreamscapes.html');
+  await page.goto('http://dream.local/dreamscapes.html', { timeout: 300000 });
   await page.waitForFunction(() => window.DS_READY, null, { timeout: 300000 });
   console.log(`ready in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   const views = opt.shots.length ? opt.shots : await page.evaluate(() => Object.keys(window.DS.VIEWS));
@@ -59,6 +59,7 @@ function cached(url) {
     if (v.startsWith('cam:')) { const [name, ...nums] = v.slice(4).split(','); await page.evaluate(([x, y, z, yaw, pitch]) => { const c = window.DS.camera; c.position.set(x, y, z); c.rotation.set(pitch, yaw, 0); }, nums.map(Number)); await page.waitForTimeout(opt.settle * 1000); await page.screenshot({ path: path.join(OUT, name + '.png'), timeout: 180000 }); console.log('shot', name); continue; }
     if (v.startsWith('zoom:')) { await page.evaluate(z => window.DS.setZoom(z), +v.slice(5)); continue; }
     if (v.startsWith('click:')) { const [x, y] = v.slice(6).split(',').map(Number); await page.mouse.click(x, y); await page.waitForTimeout(opt.settle * 1000); continue; }
+    if (v.startsWith('advance:')) { await page.evaluate(n => window.DS.advance(n), +v.slice(8)); continue; }   // jump the scene clock forward (seconds)
     if (v.startsWith('key:')) { await page.keyboard.press(v.slice(4)); await page.waitForTimeout(opt.settle * 1000); continue; }
     if (v === 'panel') { await page.evaluate(() => window.DS.openArches()); continue; }
     await page.evaluate(v => window.DS.setView(v), v);

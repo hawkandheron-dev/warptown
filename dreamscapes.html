@@ -227,8 +227,10 @@ void main(){ vD = position; gl_Position = worldViewProjection * vec4(position, 1
 S.skyFragmentShader = `precision highp float; varying vec3 vD;
 uniform vec3 zen, hor, gnd, sunDir, sunCol, gDir, gPole, gA, gB, gC, gStormCol, gHaze, m2Pos, m2Col; uniform vec4 gStorm;
 uniform float sunSize, glow, stars, neb, aur, mode, time, gDist, clouds, gBandF, gSpin, gRing, m2R, gTexOn, mwOn, hhOn, hhTan, gDiscTan; uniform sampler2D gTex, mwTex, hhTex;
-uniform vec3 hhDir, hhR, hhU, ringCol; uniform sampler2D pnTex; uniform float pnOn, pnShift;
+uniform vec3 hhDir, hhR, hhU, ringCol; uniform sampler2D pnTex, pnTex2, pmTex; uniform float pnOn, pnShift, pnShift2, pnMix, pmOn, pnGroundY, pnR, pnWind, pnCloud, pnWater, pnSway;
+uniform vec3 camL, pnC, pnSun;
 ${GLSL_NOISE}
+vec2 panoUV(vec3 v, float sh) { return vec2(fract(atan(v.x, v.z) / 6.2832 + 0.5 + sh), asin(clamp(v.y, -1.0, 1.0)) / 3.14159 + 0.5); }
 void main(){
   vec3 d = normalize(vD); float y = d.y;
   vec3 c = y > 0.0 ? mix(hor, zen, pow(y, 0.45)) : mix(hor, gnd, pow(min(-y * 5.0, 1.0), 0.6));
@@ -333,9 +335,53 @@ void main(){
     }
   }
   c = mix(c, sunCol * 1.4, smoothstep(cos(sunSize), cos(sunSize * 0.6), sd));
-  if (pnOn > 0.5) {   // a photographed 360° panorama (equirectangular): it is the whole world, sky and ground
-    vec2 uv = vec2(fract(atan(d.x, d.z) / 6.2832 + 0.5 + pnShift), asin(clamp(d.y, -1.0, 1.0)) / 3.14159 + 0.5);
-    c = texture2D(pnTex, uv).rgb;
+  if (pnOn > 0.5) {   // a photographed 360° panorama (equirectangular), brought to life in layers
+    vec3 rd = normalize(vD - camL), dir = rd, P = vec3(0.0); float gr = 0.0, dist = 1e9;
+    if (rd.y < -0.0004) {
+      // Ground projection: below the horizon the photo is laid on a ground plane at the photographer's tripod height, seen
+      // from where the tripod stood (the porch's centre). The porch stands on that ground, and walking gives true parallax.
+      float tt = (pnGroundY - camL.y) / rd.y; P = camL + rd * tt; vec3 q = P - pnC; dist = length(q.xz);
+      gr = 1.0 - smoothstep(pnR * 0.4, pnR, dist);
+      dir = normalize(mix(rd, normalize(q), gr));
+    }
+    vec2 uv = panoUV(dir, pnShift);
+    vec3 m = pmOn > 0.5 ? texture2D(pmTex, uv).rgb : vec3(0.0);           // masks: r sky, g water, b vegetation
+    vec3 sunP = normalize(pnSun); float nearSun = smoothstep(0.93, 0.985, dot(dir, sunP));   // the sun and its glow stay put
+    if (m.b > 0.3 && pnSway > 0.0) {                                       // trees and grass stir in the wind
+      uv.x += pnSway * m.b * 0.0009 * sin(time * 1.4 + uv.y * 90.0 + 6.0 * fbm(vec3(uv * 30.0, time * 0.15)));
+    }
+    if (m.r > 0.5 && pnWind > 0.0) {   // the photographed clouds sway a degree or so and slowly change shape (they can't travel far
+      // until an AI-cleaned sky plate exists to reveal behind them); the generated clouds below do the travelling
+      vec2 du = pnWind * vec2(sin(time * 0.011) + 0.4 * sin(time * 0.029 + 1.3), 0.25 * sin(time * 0.017)) + 0.0025 * (vec2(fbm(vec3(uv * vec2(6.0, 3.0), time * 0.01)), fbm(vec3(uv * vec2(6.0, 3.0) + 7.0, time * 0.01))) - 0.5);
+      du *= (1.0 - nearSun) * smoothstep(0.5, 0.56, uv.y);               // fixed at the horizon, so hills never ride up into the sky
+      vec2 u2 = vec2(fract(uv.x + du.x), clamp(uv.y + du.y, 0.0, 0.999));
+      if (texture2D(pmTex, u2).r > 0.5) uv = u2;
+    }
+    if (m.g > 0.5 && pnWater > 0.0 && rd.y < 0.0) {                        // water: ripples in metres on the ground, sky reflected
+      float fade = exp(-dist / 600.0);
+      vec2 w = P.xz * 1.6 + vec2(time * 0.35, time * 0.21);
+      float e = 0.07, h0 = fbm(vec3(w, time * 0.3)), hx = fbm(vec3(w + vec2(e, 0.0), time * 0.3)), hz = fbm(vec3(w + vec2(0.0, e), time * 0.3));
+      vec3 wn = normalize(vec3((h0 - hx) * pnWater * fade, 0.12, (h0 - hz) * pnWater * fade));
+      uv += wn.xz * 0.006 * fade;
+      vec3 rr = reflect(rd, wn); rr.y = abs(rr.y);
+      vec3 refl = texture2D(pnTex, panoUV(rr, pnShift)).rgb;
+      float fres = 0.04 + 0.96 * pow(1.0 - max(-rd.y, 0.0), 5.0);
+      vec3 base = texture2D(pnTex, uv).rgb;
+      vec3 glit = sunCol * pow(max(dot(rr, sunP), 0.0), 600.0) * 3.0 * (0.5 + 0.5 * fbm(vec3(P.xz * 3.0, time)));
+      c = mix(base, refl, fres * 0.55 * m.g) + glit * m.g;
+    } else c = texture2D(pnTex, uv).rgb;
+    if (pnMix > 0.001) {                                                   // the same place photographed at another hour
+      vec2 uv2 = vec2(fract(uv.x - pnShift + pnShift2), uv.y);
+      c = mix(c, texture2D(pnTex2, uv2).rgb, pnMix);
+    }
+    if (m.r > 0.5 && pnCloud > 0.0 && dir.y > 0.0) {                       // clouds that form, build and fade away
+      vec2 cq = dir.xz / (dir.y + 0.08) * 0.55 + vec2(time * 0.004, time * 0.0017);
+      float grow = 0.5 + 0.5 * sin(time * 0.02 + 2.5 * fbm(vec3(cq * 0.3, 2.0)));   // each cloud bank forms and fades on its own few-minute cycle
+      float f = fbm(vec3(cq, time * 0.003)), f2 = fbm(vec3(cq * 3.1, 4.0 + time * 0.004));
+      float cov = smoothstep(0.74 - 0.7 * grow * pnCloud, 1.0 - 0.7 * grow * pnCloud, f * 0.8 + f2 * 0.35) * smoothstep(0.0, 0.18, dir.y) * (1.0 - nearSun);
+      vec3 cc = mix(c * 0.9 + 0.06, sunCol * mix(0.75, 1.05, smoothstep(0.3, 0.8, f2)), 0.6);
+      c = mix(c, cc, cov * 0.85 * m.r);
+    }
   }
   if (clouds > 0.0 && y > 0.0) {   // a broken cloud deck: projected onto a flat layer, drifting, lit from the sun's side
     vec2 q = d.xz / (y + 0.06) * 0.6 + vec2(time * 0.003, time * 0.001);
@@ -361,14 +407,14 @@ void main(){ vec2 p = vD.xz / 2600.0 + vec2(time * 0.0012, time * 0.0005);
 const ROT_UNIFORMS = ['world', 'viewProjection', 'cam', 'base', 'amb', 'kind', 'archPos', 'archCol', 'archN', 'texSel', 'texScale'];
 const shader = (name, uniforms, opts = {}) => {
   const m = new BABYLON.ShaderMaterial(name, scene, { vertex: opts.v || name, fragment: opts.f || name },
-    { attributes: opts.attributes || ['position'], uniforms, samplers: name === 'sky' ? ['gTex', 'mwTex', 'hhTex', 'pnTex'] : name === 'rot' ? ['difTex', 'norTex'] : [], needAlphaBlending: !!opts.alpha });
+    { attributes: opts.attributes || ['position'], uniforms, samplers: name === 'sky' ? ['gTex', 'mwTex', 'hhTex', 'pnTex', 'pnTex2', 'pmTex'] : name === 'rot' ? ['difTex', 'norTex'] : [], needAlphaBlending: !!opts.alpha });
   m.backFaceCulling = false;
   return m;
 };
 const v3 = a => new BABYLON.Vector3(a[0], a[1], a[2]);
 let _jt = null, _dt = null;
 const jupiterTex = () => _jt || (_jt = new BABYLON.Texture('assets/dreamscapes/jupiter_map.jpg', scene, false, true, BABYLON.Texture.TRILINEAR_SAMPLINGMODE));   // Cassini map PIA07782
-const imgTex = {}; const assetTex = f => imgTex[f] || (imgTex[f] = new BABYLON.Texture('assets/dreamscapes/' + f, scene, false, true, BABYLON.Texture.TRILINEAR_SAMPLINGMODE));
+const imgTex = {}; const assetTex = f => imgTex[f] || (imgTex[f] = new BABYLON.Texture('assets/dreamscapes/' + f, scene, /^(pano|mask)_/.test(f), true, /^(pano|mask)_/.test(f) ? BABYLON.Texture.BILINEAR_SAMPLINGMODE : BABYLON.Texture.TRILINEAR_SAMPLINGMODE));   // panoramas skip mipmaps, which would smear a seam where they wrap
 const dummyTex = () => _dt || (_dt = BABYLON.RawTexture.CreateRGBATexture(new Uint8Array([0, 0, 0, 255]), 1, 1, scene));
 const c3 = a => new BABYLON.Color3(a[0], a[1], a[2]);
 
@@ -753,6 +799,12 @@ function buildVista(w, arch) {
   sm.setVector3('gPole', gPole); sm.setVector3('ringCol', v3(g.ringCol || [0.86, 0.80, 0.70]));
   // Warptown's backdrop (ESO Milky Way, the Horsehead photograph), where the vista asks for it
   sm.setFloat('pnOn', w.panoFile ? 1 : 0); sm.setFloat('pnShift', (w.panoC ?? 0.5) - 0.5); sm.setTexture('pnTex', w.panoFile ? assetTex(w.panoFile) : dummyTex());
+  // the panorama's layers: ground projection (tripod about 1.7 m up, at the porch's centre), masks, wind, clouds, water
+  sm.setFloat('pnGroundY', -0.03); sm.setFloat('pnR', w.groundR || 140); sm.setVector3('pnC', new BABYLON.Vector3(0, -0.03 + (w.tripod || 1.7), A + T + PORCH * 0.55));
+  sm.setTexture('pmTex', w.maskFile ? assetTex(w.maskFile) : dummyTex()); sm.setFloat('pmOn', w.maskFile ? 1 : 0);
+  sm.setFloat('pnWind', w.wind ?? 0.0); sm.setFloat('pnCloud', w.cloudGrow ?? 0.35); sm.setFloat('pnWater', w.water ?? 1); sm.setFloat('pnSway', w.sway ?? 1);
+  sm.setVector3('pnSun', dirAt(0, s.sun[0], s.sun[1])); sm.setVector3('camL', BABYLON.Vector3.Zero());
+  sm.setTexture('pnTex2', dummyTex()); sm.setFloat('pnMix', 0); sm.setFloat('pnShift2', 0);
   sm.setFloat('mwOn', s.milkyway || 0); sm.setTexture('mwTex', s.milkyway ? assetTex('milkyway.jpg') : dummyTex());
   sm.setFloat('hhOn', s.horsehead ? 1 : 0); sm.setTexture('hhTex', s.horsehead ? assetTex('horsehead.jpg') : dummyTex());
   { const hd = dirAt(0, ...(s.horsehead || [0, 0])), up0 = new BABYLON.Vector3(0, 1, 0), hr = BABYLON.Vector3.Cross(up0, hd).normalize(), hu = BABYLON.Vector3.Cross(hd, hr).normalize();
@@ -813,7 +865,9 @@ function setWhere(k) { if (k === where) return; where = k; for (const a of arche
 function panoVista(p) {
   const az = ((p.sunU - p.facing + 1.5) % 1 - 0.5) * 360, mx = Math.max(0.05, ...p.sky);
   return { id: p.id, name: p.name, note: `${p.source} \u00b7 ${p.credit} \u00b7 ${p.licence}`, group: p.source === 'ESO' ? 'Observatories, photographed (ESO)' : 'Photographed (Poly Haven)',
-    panoFile: p.file, panoC: p.facing,
+    panoFile: p.file, panoC: p.facing, maskFile: p.mask, tripod: p.tripod, groundR: p.groundR,
+    // night: the sky turns only as fast as the stars and no clouds form; by day the clouds drift and come and go
+    wind: p.mean < 0.12 ? 0.0 : (p.wind ?? 0.004), cloudGrow: p.mean < 0.12 ? 0 : (p.cloudGrow ?? 0.35), water: p.water ?? 1, sway: p.sway ?? 1,
     sky: { sun: [az, Math.max(p.sunEl, 3)], sunCol: p.sunlit ? [1, 0.95, 0.86] : p.sky.map(c => c / mx), sunSize: 0, glow: 0, zen: [0, 0, 0], hor: [0, 0, 0], gnd: [0, 0, 0] },
     sunK: p.sunlit ? 0.95 : 0.12, amb: p.sky.map(c => 0.06 + 0.7 * c), fog: [0, 0, 0], fogDist: 1e9, light: p.horizon.map(c => Math.min(1, c * 1.3)) };
 }
@@ -984,14 +1038,14 @@ scene.onBeforeRenderObservable.add(() => {
   setWhere(d > A + T / 2 ? k : -1);
   for (const a of arches) { const show = a.arch === where || camera.isInFrustum(masks[a.arch]); if (show !== a.shown) { a.shown = show; configArch(a); } }
   for (const m of allRotMats) m.setVector3('cam', p);
-  for (const a of arches) { a.skyMat.setFloat('time', t); a.cloudMat?.setFloat('time', t); a.porchMat.setVector3('cam', p); for (const m of a.clonesMats) m.setVector3('cam', p); }
+  for (const a of arches) { a.skyMat.setFloat('time', t); if (a.def.panoFile) a.skyMat.setVector3('camL', rotY(p, -a.arch * STEP)); a.cloudMat?.setFloat('time', t); a.porchMat.setVector3('cam', p); for (const m of a.clonesMats) m.setVector3('cam', p); }
   facingArch = ((Math.round(camera.rotation.y / STEP) % N) + N) % N; const fw = arches[facingArch].def;
   const label = where >= 0 ? `${arches[where].def.name}<small>on the porch \u00b7 ${arches[where].def.note}</small>` : `${fw.name}<small>${fw.note}</small>`;
   if (label !== lastLabel) { facing.innerHTML = label; lastLabel = label; rowsEl.querySelectorAll('.row').forEach(r => r.classList.toggle('facing', +r.dataset.arch === (where >= 0 ? where : facingArch))); }
 });
 engine.runRenderLoop(() => scene.render());
 document.getElementById('loading').remove();
-window.DS = { setView, scene, engine, camera, VIEWS, setVista, openArches: () => archBtn.click(), setZoom: z => { zoom = z; fit(); } };
+window.DS = { setView, scene, engine, camera, VIEWS, setVista, openArches: () => archBtn.click(), setZoom: z => { zoom = z; fit(); }, advance: sec => { t += sec; } };
 await scene.whenReadyAsync(); window.DS_READY = true;
 })().catch(e => { console.error(e); const l = document.getElementById('loading'); if (l) l.textContent = 'Error: ' + e.message; });
 </script>
