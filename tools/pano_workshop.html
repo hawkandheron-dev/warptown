@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panorama Workshop</title>
+<!--
+  Panorama Workshop: edit how Dreamscapes brings each photographed panorama to life.
+  Run it from the repo folder on your computer:   python3 -m http.server 8000   then open  http://localhost:8000/tools/pano_workshop.html
+  Paint the masks (red = sky that may sway and grow clouds, blue = water that ripples and reflects, green = vegetation that
+  stirs in the wind), click the image to choose which part faces out of the arch, tune the effects, then Save.
+  In Chrome or Edge, "Choose repo folder" once and Save writes straight into assets/dreamscapes/ (mask PNG + panos.json).
+  Elsewhere Save downloads the mask and a small JSON of settings to send back or drop into the folder by hand.
+-->
+<style>
+  :root { --bg: #15131a; --panel: #1f1c26; --line: #3a3545; --fg: #ece8f2; --dim: #a59fb2; --accent: #d6a75a; --sky: #e0524a; --water: #4a7de0; --veg: #4ac25a;
+    color-scheme: dark; font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); display: grid; grid-template-columns: 290px 1fr; height: 100vh; }
+  aside { background: var(--panel); border-right: 1px solid var(--line); padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  h1 { font-size: 15px; margin: 0; letter-spacing: .03em; } h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); margin: 0 0 6px; }
+  section { display: flex; flex-direction: column; gap: 8px; }
+  select, button, input[type=number] { font: inherit; color: var(--fg); background: #ffffff10; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+  button { cursor: pointer; } button.on { background: #ffffff2a; border-color: var(--accent); } button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; } .row > * { flex: 1 1 auto; }
+  label.s { display: grid; grid-template-columns: 1fr 120px 38px; align-items: center; gap: 6px; color: var(--dim); }
+  label.s output { text-align: right; font-variant-numeric: tabular-nums; color: var(--fg); }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  main { position: relative; overflow: auto; display: grid; place-items: center; }
+  #wrap { position: relative; } canvas { display: block; } #view { cursor: crosshair; }
+  #status { font-size: 12px; color: var(--dim); min-height: 1.4em; } .note { font-size: 11px; color: var(--dim); }
+  #facing { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); pointer-events: none; box-shadow: 0 0 0 1px #0008; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Panorama Workshop</h1>
+  <section><h2>Scene</h2>
+    <select id="scene" aria-label="Scene"></select>
+    <div class="row"><button id="pickDir">Choose repo folder</button></div>
+    <div id="status" aria-live="polite">Loading the catalogue…</div>
+  </section>
+  <section><h2>Paint</h2>
+    <div class="row" role="group" aria-label="Layer">
+      <button data-layer="0" class="on"><span class="sw" style="background:var(--sky)"></span>Sky</button>
+      <button data-layer="1"><span class="sw" style="background:var(--water)"></span>Water</button>
+      <button data-layer="2"><span class="sw" style="background:var(--veg)"></span>Plants</button>
+    </div>
+    <div class="row" role="group" aria-label="Tool">
+      <button data-tool="paint" class="on">Paint</button><button data-tool="erase">Erase</button><button data-tool="wand">Fill similar</button><button data-tool="face">Set facing</button>
+    </div>
+    <label class="s">Brush <input id="brush" type="range" min="2" max="80" value="18"><output id="brushOut">18</output></label>
+    <label class="s">Wand tolerance <input id="tol" type="range" min="2" max="80" value="22"><output id="tolOut">22</output></label>
+    <label class="s">Overlay <input id="ovl" type="range" min="0" max="100" value="55"><output id="ovlOut">55</output></label>
+    <div class="row"><button id="undo">Undo</button><button id="clearLayer">Clear layer</button></div>
+    <p class="note">Drag to paint. Fill similar floods outward from where you click through pixels of like colour. Set facing: click the part of the view that should face straight out of the arch.</p>
+  </section>
+  <section><h2>Effects</h2>
+    <label class="s">Cloud sway <input id="wind" type="range" min="0" max="12" step="0.5" value="4"><output></output></label>
+    <label class="s">New clouds <input id="cloudGrow" type="range" min="0" max="1" step="0.05" value="0.35"><output></output></label>
+    <label class="s">Water ripples <input id="water" type="range" min="0" max="3" step="0.1" value="1"><output></output></label>
+    <label class="s">Plant sway <input id="sway" type="range" min="0" max="3" step="0.1" value="1"><output></output></label>
+    <label class="s">Tripod height (m) <input id="tripod" type="range" min="0.5" max="4" step="0.05" value="1.7"><output></output></label>
+  </section>
+  <section><button id="save" class="on">Save</button><p class="note">Saves this scene's mask and settings. Then reload Dreamscapes (through the same local server) to see it.</p></section>
+</aside>
+<main><div id="wrap"><canvas id="view"></canvas><div id="facing"></div></div></main>
+<script>
+(async () => {
+'use strict';
+const $ = id => document.getElementById(id), status = m => { $('status').textContent = m; };
+const MW = 1024, MH = 512;                        // mask resolution, as Dreamscapes reads it
+const BASE = location.pathname.includes('/tools/') ? '../assets/dreamscapes/' : 'assets/dreamscapes/';
+let cat = [], entry = null, frame = null, img = null, mask = null, mctx = null, layer = 0, tool = 'paint', undo = [], dirHandle = null, facing = 0.5;
+const view = $('view'), vctx = view.getContext('2d');
+const COLS = [[224, 82, 74], [74, 125, 224], [74, 194, 90]];
+const sliders = ['wind', 'cloudGrow', 'water', 'sway', 'tripod'];
+for (const id of ['brush', 'tol', 'ovl', ...sliders]) { const el = $(id), out = el.nextElementSibling; const upd = () => { out.textContent = el.value; if (id === 'ovl') draw(); }; el.addEventListener('input', upd); upd(); }
+
+try { cat = await (await fetch(BASE + 'panos.json')).json(); } catch (e) { status('Could not read panos.json. Start a server in the repo folder (python3 -m http.server) and open this page through it.'); return; }
+const sel = $('scene');
+for (const p of cat) for (const [i, f] of (p.series || [p]).entries()) { const o = document.createElement('option'); o.value = p.id + '|' + i; o.textContent = p.series ? `${p.name} · ${f.key || f.file}` : p.name; sel.appendChild(o); }
+sel.onchange = () => load(sel.value); await load(sel.value);
+
+function loadImage(src) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; }); }
+async function load(v) {
+  const [id, i] = v.split('|'); entry = cat.find(p => p.id === id); frame = (entry.series || [entry])[+i];
+  status('Loading ' + frame.file + '…'); img = await loadImage(BASE + frame.file);
+  mask = document.createElement('canvas'); mask.width = MW; mask.height = MH; mctx = mask.getContext('2d', { willReadFrequently: true });
+  if (frame.mask) { try { mctx.drawImage(await loadImage(BASE + frame.mask + '?' + Date.now()), 0, 0, MW, MH); } catch (e) {} }
+  facing = entry.facing ?? 0.5; undo = [];
+  for (const k of sliders) { const def = { wind: entry.wind != null ? entry.wind * 1000 : 4, cloudGrow: entry.cloudGrow ?? 0.35, water: entry.water ?? 1, sway: entry.sway ?? 1, tripod: entry.tripod ?? 1.7 }[k]; $(k).value = def; $(k).dispatchEvent(new Event('input')); }
+  fit(); status(`${entry.name} — ${entry.source} · ${entry.credit} (${entry.licence})`);
+}
+function fit() { const w = Math.min(innerWidth - 320, 2048); view.width = w; view.height = w / 2; draw(); }
+addEventListener('resize', () => img && fit());
+function draw() {
+  if (!img) return; vctx.drawImage(img, 0, 0, view.width, view.height);
+  const a = +$('ovl').value / 100, md = mctx.getImageData(0, 0, MW, MH).data, ov = vctx.createImageData(MW, MH);
+  for (let i = 0; i < MW * MH; i++) { let r = 0, g = 0, b = 0, al = 0; for (let L = 0; L < 3; L++) { const v = md[i * 4 + L] / 255; if (v > 0.02) { r += COLS[L][0] * v; g += COLS[L][1] * v; b += COLS[L][2] * v; al = Math.max(al, v); } } ov.data.set([r, g, b, al * 255 * a], i * 4); }
+  const oc = document.createElement('canvas'); oc.width = MW; oc.height = MH; oc.getContext('2d').putImageData(ov, 0, 0); vctx.drawImage(oc, 0, 0, view.width, view.height);
+  $('facing').style.left = (facing * view.width - 1) + 'px';
+}
+for (const b of document.querySelectorAll('[data-layer]')) b.onclick = () => { layer = +b.dataset.layer; document.querySelectorAll('[data-layer]').forEach(x => x.classList.toggle('on', x === b)); };
+for (const b of document.querySelectorAll('[data-tool]')) b.onclick = () => { tool = b.dataset.tool; document.querySelectorAll('[data-tool]').forEach(x => x.classList.toggle('on', x === b)); };
+function snap() { undo.push(mctx.getImageData(0, 0, MW, MH)); if (undo.length > 20) undo.shift(); }
+$('undo').onclick = () => { const u = undo.pop(); if (u) { mctx.putImageData(u, 0, 0); draw(); } };
+$('clearLayer').onclick = () => { snap(); const d = mctx.getImageData(0, 0, MW, MH); for (let i = 0; i < MW * MH; i++) d.data[i * 4 + layer] = 0; mctx.putImageData(d, 0, 0); draw(); };
+const toMask = e => { const r = view.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * MW), Math.floor((e.clientY - r.top) / r.height * MH)]; };
+function dab(x, y, on) {   // paint one channel only, leaving the other layers alone
+  const R = +$('brush').value * MW / view.width, x0 = Math.max(0, Math.floor(x - R)), y0 = Math.max(0, Math.floor(y - R)), w = Math.min(MW, Math.ceil(x + R)) - x0, h = Math.min(MH, Math.ceil(y + R)) - y0;
+  if (w <= 0 || h <= 0) return; const d = mctx.getImageData(x0, y0, w, h);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const dd = Math.hypot(x0 + i - x, y0 + j - y) / R; if (dd < 1) { const k = (j * w + i) * 4 + layer, v = 255 * Math.min(1, (1 - dd) * 3); d.data[k] = on ? Math.max(d.data[k], v) : Math.min(d.data[k], 255 - v); d.data[(j * w + i) * 4 + 3] = 255; } }
+  mctx.putImageData(d, x0, y0);
+}
+function wand(x, y) {   // flood outward through similar colours of the photo, marking this layer
+  const pc = document.createElement('canvas'); pc.width = MW; pc.height = MH; const px = pc.getContext('2d'); px.drawImage(img, 0, 0, MW, MH);
+  const P = px.getImageData(0, 0, MW, MH).data, M = mctx.getImageData(0, 0, MW, MH), tol = +$('tol').value, seen = new Uint8Array(MW * MH), st = [y * MW + x];
+  const c0 = [P[st[0] * 4], P[st[0] * 4 + 1], P[st[0] * 4 + 2]];
+  while (st.length) { const i = st.pop(); if (seen[i]) continue; seen[i] = 1; const q = i * 4;
+    if (Math.abs(P[q] - c0[0]) + Math.abs(P[q + 1] - c0[1]) + Math.abs(P[q + 2] - c0[2]) > tol * 3) continue;
+    M.data[q + layer] = 255; M.data[q + 3] = 255; const xx = i % MW, yy = (i / MW) | 0;
+    st.push(yy * MW + (xx + 1) % MW, yy * MW + (xx - 1 + MW) % MW); if (yy > 0) st.push(i - MW); if (yy < MH - 1) st.push(i + MW); }
+  mctx.putImageData(M, 0, 0);
+}
+let down = false;
+view.addEventListener('pointerdown', e => { const [x, y] = toMask(e);
+  if (tool === 'face') { facing = x / MW; draw(); return; }
+  snap(); if (tool === 'wand') { wand(x, y); draw(); return; } down = true; last = [x, y]; view.setPointerCapture(e.pointerId); dab(x, y, tool === 'paint'); draw(); });
+let last = null;
+view.addEventListener('pointermove', e => { if (!down) return; const [x, y] = toMask(e), [lx, ly] = last || [x, y], n = Math.max(1, Math.ceil(Math.hypot(x - lx, y - ly) / 3));
+  for (let i = 1; i <= n; i++) dab(lx + (x - lx) * i / n, ly + (y - ly) * i / n, tool === 'paint'); last = [x, y]; draw(); });   // a continuous stroke
+view.addEventListener('pointerup', () => { down = false; last = null; });
+addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); $('undo').click(); } });
+
+$('pickDir').onclick = async () => {
+  if (!window.showDirectoryPicker) { status('This browser cannot write to folders; Save will download the files instead (use Chrome or Edge to save in place).'); return; }
+  try { const root = await showDirectoryPicker({ mode: 'readwrite' }); dirHandle = await (await root.getDirectoryHandle('assets')).getDirectoryHandle('dreamscapes'); status('Saving into ' + root.name + '/assets/dreamscapes'); }
+  catch (e) { status('Pick the repo folder (the one that contains assets/dreamscapes). ' + e.message); }
+};
+$('save').onclick = async () => {
+  const name = 'mask_' + frame.file.replace('.jpg', '.png'), blob = await new Promise(r => mask.toBlob(r, 'image/png'));
+  frame.mask = name; frame.maskEdited = true; entry.facing = Math.round(facing * 1000) / 1000;
+  entry.wind = +$('wind').value / 1000; entry.cloudGrow = +$('cloudGrow').value; entry.water = +$('water').value; entry.sway = +$('sway').value; entry.tripod = +$('tripod').value;
+  const json = new Blob([JSON.stringify(cat, null, 1)], { type: 'application/json' });
+  if (dirHandle) {
+    for (const [n, b] of [[name, blob], ['panos.json', json]]) { const fh = await dirHandle.getFileHandle(n, { create: true }), w = await fh.createWritable(); await w.write(b); await w.close(); }
+    status('Saved ' + name + ' and panos.json. Reload Dreamscapes to see it.');
+  } else {
+    for (const [n, b] of [[name, blob], ['panos.json', json]]) { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = n; a.click(); }
+    status('Downloaded ' + name + ' and panos.json: put them in assets/dreamscapes/.');
+  }
+};
+})();
+</script>
+</body>
+</html>

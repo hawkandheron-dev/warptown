@@ -27,6 +27,10 @@
   #arches .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; }
   #arches .foot button { background: none; border: 1px solid #ffffff33; color: #fff; border-radius: 14px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; }
   #building { font-size: 12px; opacity: .8; }
+  #arches .time { display: grid; grid-template-columns: 74px 1fr; gap: 6px 8px; align-items: center; margin: 12px 6px 0; }
+  #arches .time input { grid-column: 1 / 2; width: 100%; min-width: 0; } #arches .time output { font-size: 12px; opacity: .8; font-variant-numeric: tabular-nums; }
+  #arches .time select { width: 100%; min-width: 0; background: #ffffff14; color: #fff; border: 1px solid #ffffff33; border-radius: 6px; padding: 5px 6px; font: inherit; font-size: 13px; }
+  #arches .time label { font-size: 12px; opacity: .85; } #arches .hint { margin: 6px 6px 0; font-size: 11px; opacity: .55; }
   #arches .credits { margin: 10px 0 0; font-size: 11px; opacity: .55; }
   #loading { position: fixed; inset: 0; display: grid; place-items: center; font-size: 14px; opacity: .7; pointer-events: none; }
 </style>
@@ -40,6 +44,9 @@
   <h2>What each arch opens onto</h2>
   <p>Directions are as you face when the page opens. Your choices are remembered in this browser.</p>
   <div id="archRows"></div>
+  <div class="time"><label for="timeMode">Time of day</label><select id="timeMode"><option value="clock">Follow my clock</option><option value="cycle">A day in 20 minutes</option><option value="fixed">Fixed</option></select>
+    <input id="timeHour" type="range" min="0" max="24" step="0.25" value="12" aria-label="Hour of the day"><output id="timeOut" for="timeHour">12:00</output></div>
+  <p class="hint">Affects the &ldquo;through the day&rdquo; scenes: the same place photographed at several hours, cross-faded.</p>
   <div class="foot"><span id="building" aria-live="polite"></span><button id="archReset">Reset to default</button></div>
   <p class="credits">Rotunda proportions measured from &ldquo;Palace of Fine Arts &ndash; San Francisco, CA&rdquo; by Azad Balabanian (Sketchfab, CC BY 4.0). Jupiter: Cassini, NASA/JPL/University of Arizona. Eressea&rsquo;s sky: ESO/S. Brunier (Milky Way) and T.A. Rector (NOIRLab/NSF/AURA) and the Hubble Heritage Team (Horsehead), CC BY 4.0. Panoramas: Poly Haven (CC0) and ESO (CC BY 4.0; each image&rsquo;s credit is shown when you face it). Highland terrain contains OS data &copy; Crown copyright and database right 2026 (Open Government Licence).</p>
 </div>
@@ -864,7 +871,7 @@ function setWhere(k) { if (k === where) return; where = k; for (const a of arche
 // where its sun is and the colour of its light, measured from the image, so the porch and the rotunda are lit to match.
 function panoVista(p) {
   const az = ((p.sunU - p.facing + 1.5) % 1 - 0.5) * 360, mx = Math.max(0.05, ...p.sky);
-  return { id: p.id, name: p.name, note: `${p.source} \u00b7 ${p.credit} \u00b7 ${p.licence}`, group: p.source === 'ESO' ? 'Observatories, photographed (ESO)' : 'Photographed (Poly Haven)',
+  return { id: p.id, name: p.name, note: `${p.source} \u00b7 ${p.credit} \u00b7 ${p.licence}`, series: p.series, group: p.series ? 'Through the day (photographed)' : p.source === 'ESO' ? 'Observatories, photographed (ESO)' : 'Photographed (Poly Haven)',
     panoFile: p.file, panoC: p.facing, maskFile: p.mask, tripod: p.tripod, groundR: p.groundR,
     // night: the sky turns only as fast as the stars and no clouds form; by day the clouds drift and come and go
     wind: p.mean < 0.12 ? 0.0 : (p.wind ?? 0.004), cloudGrow: p.mean < 0.12 ? 0 : (p.cloudGrow ?? 0.35), water: p.water ?? 1, sway: p.sway ?? 1,
@@ -874,7 +881,7 @@ function panoVista(p) {
 try { const cat = await (await fetch('assets/dreamscapes/panos.json')).json(); for (const p of cat) VISTAS.push(panoVista(p)); }
 catch (e) { console.warn('Panorama catalogue unavailable', e); }
 for (const v of VISTAS) v.group = v.group || (v.terrain === 'os' ? 'Real terrain (Ordnance Survey)' : v.giant || v.id === 'eressea' ? 'Worlds' : 'Drawn landscapes');
-const GROUPS = ['Worlds', 'Photographed (Poly Haven)', 'Observatories, photographed (ESO)', 'Real terrain (Ordnance Survey)', 'Drawn landscapes'];
+const GROUPS = ['Worlds', 'Through the day (photographed)', 'Photographed (Poly Haven)', 'Observatories, photographed (ESO)', 'Real terrain (Ordnance Survey)', 'Drawn landscapes'];
 VISTAS.sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group));   // the dials step through them in this order
 
 // Which vista each arch opens onto: remembered in this browser
@@ -941,6 +948,48 @@ function changeVista(k, id) {
 archBtn.onclick = () => { panel.hidden = !panel.hidden; archBtn.classList.toggle('on', !panel.hidden); archBtn.setAttribute('aria-expanded', String(!panel.hidden)); };
 document.getElementById('archReset').onclick = () => { arrangement = arrangement.map(() => ''); DEFAULT_ARR.forEach((id, k) => setVista(k, id)); renderRows(); };
 renderRows();
+
+/* ---------- Time of day (scenes photographed at several hours) ---------- */
+let timeMode = 'clock', fixedHour = 12;
+try { const tm = JSON.parse(localStorage.getItem('dreamscapes-time') || 'null'); if (tm) { timeMode = tm.mode || timeMode; fixedHour = tm.hour ?? fixedHour; } } catch (e) {}
+const timeSel = document.getElementById('timeMode'), timeHourEl = document.getElementById('timeHour'), timeOut = document.getElementById('timeOut');
+const fmtHour = h => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`;
+function saveTime() { try { localStorage.setItem('dreamscapes-time', JSON.stringify({ mode: timeMode, hour: fixedHour })); } catch (e) {} }
+timeSel.value = timeMode; timeHourEl.value = fixedHour;
+timeSel.onchange = () => { timeMode = timeSel.value; if (timeMode === 'cycle') cycleStart = t; saveTime(); };
+timeHourEl.oninput = () => { fixedHour = +timeHourEl.value; if (timeMode !== 'fixed') { timeMode = 'fixed'; timeSel.value = 'fixed'; } cycleStart = t; saveTime(); };
+let cycleStart = 0;
+function hourNow() {
+  if (timeMode === 'clock') { const d = new Date(); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; }
+  if (timeMode === 'cycle') return (fixedHour + (t - cycleStart) / (20 * 60) * 24) % 24;
+  return fixedHour;
+}
+function seriesAt(F, h) {   // the two photos either side of hour h (wrapping round midnight) and how far between them
+  let i = F.length - 1; for (let j = 0; j < F.length; j++) if (F[j].hour <= h) i = j;
+  const a = F[i], b = F[(i + 1) % F.length], span = ((b.hour - a.hour + 24) % 24) || 24, x = Math.min(1, ((h - a.hour + 24) % 24) / span);
+  return { a, b, x: x * x * (3 - 2 * x) };
+}
+let lastLightUpdate = -1e9;
+function updateSeries() {
+  const h = hourNow(); timeOut.textContent = fmtHour(h); if (timeMode !== 'fixed') timeHourEl.value = h;
+  const relight = t - lastLightUpdate > 2; if (relight) lastLightUpdate = t;
+  for (const ar of arches) {
+    const def = ar.def; if (!def.series) continue;
+    const { a, b, x } = seriesAt(def.series, h), m = ar.skyMat, base = def.panoC - 0.5;
+    m.setTexture('pnTex', assetTex(a.file)); m.setTexture('pnTex2', assetTex(b.file)); m.setFloat('pnMix', x);
+    m.setFloat('pnShift', base - a.shift); m.setFloat('pnShift2', base - b.shift);
+    const mk = x < 0.5 ? a : b; m.setTexture('pmTex', mk.mask ? assetTex(mk.mask) : dummyTex()); m.setFloat('pmOn', mk.mask ? 1 : 0);
+    const night = (a.mean * (1 - x) + b.mean * x) < 0.12, sf = x < 0.5 ? a : b;
+    m.setFloat('pnWind', night ? 0 : 0.004); m.setFloat('pnCloud', night ? 0 : 0.35);
+    const az = (((sf.sunU + sf.shift) - def.panoC + 1.5) % 1 - 0.5) * 360; m.setVector3('pnSun', dirAt(0, az, Math.max(sf.sunEl, 3)));
+    if (relight) {   // the porch and the light it sends into the rotunda follow the hour
+      const mixc = (p, q) => p.map((v, i) => v * (1 - x) + q[i] * x), sky = mixc(a.sky, b.sky), hor = mixc(a.horizon, b.horizon), lit = (a.sunlit ? 1 - x : 0) + (b.sunlit ? x : 0);
+      ar.porchMat.setVector3('sunDir', rotY(dirAt(0, az, Math.max(sf.sunEl, 3)), ar.arch * STEP)); ar.porchMat.setVector3('sunCol', v3([1, 0.95, 0.86].map(c => c * (0.12 + 0.83 * lit))));
+      ar.porchMat.setVector3('amb', v3(sky.map(c => 0.06 + 0.7 * c))); def.light = hor.map(c => Math.min(1, c * 1.3));
+    }
+  }
+  if (relight) updateArchLights();
+}
 
 /* ---------- Walking ---------- */
 const COL_R = 1.0;
@@ -1038,6 +1087,7 @@ scene.onBeforeRenderObservable.add(() => {
   setWhere(d > A + T / 2 ? k : -1);
   for (const a of arches) { const show = a.arch === where || camera.isInFrustum(masks[a.arch]); if (show !== a.shown) { a.shown = show; configArch(a); } }
   for (const m of allRotMats) m.setVector3('cam', p);
+  updateSeries();
   for (const a of arches) { a.skyMat.setFloat('time', t); if (a.def.panoFile) a.skyMat.setVector3('camL', rotY(p, -a.arch * STEP)); a.cloudMat?.setFloat('time', t); a.porchMat.setVector3('cam', p); for (const m of a.clonesMats) m.setVector3('cam', p); }
   facingArch = ((Math.round(camera.rotation.y / STEP) % N) + N) % N; const fw = arches[facingArch].def;
   const label = where >= 0 ? `${arches[where].def.name}<small>on the porch \u00b7 ${arches[where].def.note}</small>` : `${fw.name}<small>${fw.note}</small>`;

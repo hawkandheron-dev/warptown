@@ -21,7 +21,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.
 W, H = 1024, 512
 WATER = {'table_mountain_1', 'lago_disola', 'lakeside', 'lakeside_sunrise', 'lakeside_night', 'small_harbour_sunset', 'spiaggia_di_mondello',
          'blouberg_sunrise_2', 'secluded_beach', 'bell_park_pier', 'shudu_lake', 'umhlanga_sunrise', 'fish_hoek_beach', 'simons_town_rocks',
-         'flamingo_pan', 'harties_cliff_view', 'cape_hill', 'winter_lake_01', 'blue_grotto', 'crystal_falls', 'lauter_waterfall', 'sterkspruit_falls'}
+         'flamingo_pan', 'harties_cliff_view', 'cape_hill', 'winter_lake_01', 'blue_grotto', 'crystal_falls', 'lauter_waterfall', 'sterkspruit_falls',
+         'lakeside_dawn'}
 
 
 def texture(g, r=2):
@@ -79,12 +80,14 @@ def main():
     args = [x for x in sys.argv[1:] if not x.startswith('--')]; force = '--force' in sys.argv
     cat = json.load(open(os.path.join(D, 'panos.json')))
     for p in cat:
-        key = p['file'][5:-4]
-        if args and key not in args and p['id'] not in args: continue
-        out = 'mask_' + p['file'].replace('.jpg', '.png')
-        if os.path.exists(os.path.join(D, out)) and not force and p.get('maskEdited'): continue
-        masks(os.path.join(D, p['file']), key).save(os.path.join(D, out), optimize=True)
-        p['mask'] = out; print('mask', key, file=sys.stderr)
+        for f in (p.get('series') or [p]):   # a time-of-day series has a mask per photo
+            key = f['file'][5:-4]
+            if args and key not in args and p['id'] not in args: continue
+            out = 'mask_' + f['file'].replace('.jpg', '.png')
+            if os.path.exists(os.path.join(D, out)) and not force and (f.get('maskEdited') or (f is not p and f.get('mask'))): continue
+            if not os.path.exists(os.path.join(D, out)) or force or not f.get('mask'):
+                masks(os.path.join(D, f['file']), key).save(os.path.join(D, out), optimize=True); print('mask', key, file=sys.stderr)
+            f['mask'] = out
     json.dump(cat, open(os.path.join(D, 'panos.json'), 'w'), indent=1)
 
 
